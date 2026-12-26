@@ -1,1 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABG Diagnosis</title>
+<meta name="claude:search" content="ABG Diagnosis is a one-page form for clinicians. Fill in the arterial blood gas and tick the relevant clinical details, and it shows the acid-base diagnosis, the most likely clinical diagnosis, respiratory failure type, reasons and what to confirm, updating as you type. Fixed rules, no AI. Dark navy page with a teal header, a drawn blood gas syringe, and live scales for pH, PaCO₂ and HCO₃⁻. Made by Dr Bhavna Gupta. Also: blood gas calculator, ABG analyser, acid-base diagnosis tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1626;--deep:#081120;--panel:#12233a;--raise:#1a304c;--line:#2a4463;--ink:#eaf2f7;--soft:#a9bfce;--teal:#2fd0bf;--cyan:#86e3f5;--amber:#f3bd57;--red:#ff7b7b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(26px,4vw,36px);line-height:1.1}h2{font-size:19px;font-weight:600}h3{font-size:16px;font-weight:600}ul{padding-left:1.15em}a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}.hint{color:var(--soft);font-size:14.5px}
+.wrap{max-width:1240px;margin:auto;padding:22px max(16px,3vw)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}.panel{background:var(--panel);border-radius:12px;padding:clamp(16px,2vw,24px)}form{display:grid;gap:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px 10px;margin-top:10px}.f label{display:block;font-size:15px;font-weight:500}.f small{color:var(--soft);font-weight:400;font-size:13px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--deep);border:1px solid #3a5878;border-radius:7px;min-height:44px;padding:8px 10px;width:100%}.core{grid-template-columns:repeat(5,minmax(0,1fr))}.core input{font-size:25px;font-weight:600;min-height:58px}input.bad{border-color:var(--red)}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--raise);border:1px solid #3a5878;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}button:hover{background:#24405f}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.chips label{position:relative;display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:99px;border:1px solid #3a5878;background:var(--raise);font-size:15px;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;margin:0}.chips label:has(:checked){background:#0f4a49;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.chips label:has(:focus-visible){outline:3px solid var(--cyan)}
+#out{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:0;background:var(--panel);border-radius:12px}.ans{background:var(--teal);color:#042521;padding:clamp(16px,2vw,24px);border-radius:12px 12px 0 0}.ans.wait{background:var(--raise);color:var(--ink)}.ans.stop{background:#5a1c25;color:#ffe3e3}
+.ans .k{font-size:15px;font-weight:500}.ans .d{font-size:clamp(23px,2.7vw,31px);line-height:1.15;font-weight:700;margin-top:2px;text-wrap:balance}.ans .d+.k{margin-top:14px}.ans .d.s{font-size:20px;font-weight:600}.body{padding:clamp(16px,2vw,24px);display:grid;gap:18px}
+.dx{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:5px}.dx:first-child{border:0;padding:0}.tag{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:99px;background:#0f4a49;color:#bff5ec;justify-self:start}.tag.t1{background:#3b2f12;color:#ffe2a8}
+.al{border-radius:8px;padding:9px 12px;background:#3b2f12;margin-top:7px;font-size:15px}.al.immediate{background:#5a1c25}.al b{display:block}.work{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr);gap:6px 14px;font-size:15px}.work dt{color:var(--cyan);font-weight:600}.work dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}footer{background:var(--deep);border-top:1px solid var(--line);color:var(--soft);font-size:14px}footer p+p{margin-top:8px}details summary{cursor:pointer;min-height:32px;font-weight:600}
+#bar{display:none}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#out{position:static;max-height:none}body{padding-bottom:74px}#bar{display:block;position:fixed;inset:auto 0 0;z-index:4;border-radius:0;border:0;border-top:1px solid #042521;background:var(--teal);color:#042521;text-align:left;padding:9px 16px;min-height:62px;line-height:1.25}#bar.wait{background:var(--raise);color:var(--ink)}#bar small{display:block;font-weight:500}}
+@media(max-width:560px){.core{grid-template-columns:repeat(2,minmax(0,1fr))}}
+header{position:relative;overflow:hidden;background:linear-gradient(105deg,#06363f,#0a5a5c 55%,#0f7f78);color:#fff}
+.wave{position:absolute;left:0;right:0;bottom:50px;width:100%;height:120px;opacity:.38;-webkit-mask:linear-gradient(90deg,transparent 38%,#000 60%);mask:linear-gradient(90deg,transparent 38%,#000 60%)}.wave path{fill:none;stroke:#86f0e2;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;padding-block:28px 26px}.hero h1{font-size:clamp(36px,5.5vw,58px);font-weight:700;letter-spacing:-.02em;line-height:1}.lead{font-size:clamp(17px,2vw,20px);color:#d3f7f1;margin-top:10px}
+.by{display:flex;gap:13px;align-items:center;margin-top:20px}.by>svg{width:56px;height:56px;flex:none}.by circle{fill:#fff}.by path{fill:none;stroke:#0a5a5c;stroke-width:3;stroke-linecap:round}.by .b{fill:#d22f40}.by p{line-height:1.25}.by small,.by span{display:block;font-size:14.5px;color:#d3f7f1}.by b{font-size:23px;font-weight:700}.syr{width:100%;max-width:470px;justify-self:end;display:block}
+header .tools{position:relative;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-start;padding-block:9px;background:none}.tools label{font-weight:500}.tools select{width:auto;max-width:260px}header::after{content:"";position:absolute;inset:auto 0 0;height:62px;background:#062c34;z-index:0}.tools{z-index:1}
+form.panel{padding:0;background:none;gap:16px}form>div{background:var(--panel);border-radius:14px;padding:clamp(15px,2vw,22px)}form h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}form h2 svg{width:34px;height:34px;padding:7px;border-radius:10px;background:#0f4a49;fill:none;stroke:#7ff0e0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#ticks h3{color:var(--cyan);margin-top:6px}
+#out{border-radius:14px}.ans{background:linear-gradient(140deg,#5cecd8,#2fd0bf 60%,#23b6ab)}.ans.wait,.ans.stop{background:var(--raise)}.ans.stop{background:#5a1c25}
+.gs{display:grid;gap:13px;background:var(--deep);padding:16px clamp(16px,2vw,24px)}.ga{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:12px;align-items:center;font-weight:500;font-size:15px}.ga output{font-size:21px;font-weight:700;text-align:right;line-height:1.1}.ga output small{display:block;font-size:13px;font-weight:500;color:var(--soft)}.ga.low output small,.ga.high output small{color:var(--amber)}
+.tr{height:12px;border-radius:6px;position:relative;background:#243c59}.tr i{position:absolute;inset-block:0;background:#1c8f86;border-radius:3px}.tr b{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px var(--deep);transition:left .25s}.low .tr b,.high .tr b{background:var(--amber)}
+.made{text-align:center;padding-bottom:20px;color:var(--ink);font-size:16px}
+@media(max-width:700px){.wave{-webkit-mask:none;mask:none;height:80px}.hero{grid-template-columns:minmax(0,1fr)}.syr{max-width:300px;justify-self:center;margin-top:-6px}.tools label{display:none}.tools select{flex:1;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="wave" viewBox="0 0 900 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 c8 0 12 -62 22 -62 c9 0 13 26 18 31 c5 5 7 -5 12 -3 c12 5 18 34 48 34 "/></svg>
+<div class="wrap hero"><div>
+  <h1>ABG Diagnosis</h1><p class="lead">Fill in the gas. Tick what applies. Read the diagnosis.</p>
+  <div class="by"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M15 12v9a8 8 0 0 0 16 0v-9M23 29v3a7 7 0 0 0 14 0v-4"/><circle class="b" cx="37" cy="25" r="3.500"/></svg><p><small>Made by</small><b>Dr Bhavna Gupta</b><span>Anaesthesiologist | Critical Care Educator</span></p></div>
+</div>
+<svg class="syr" viewBox="0 0 420 170" role="img" aria-label="Drawing of an arterial blood gas syringe"><defs><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0626b"/><stop offset=".45" stop-color="#d22f40"/><stop offset="1" stop-color="#8e1628"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs>
+<g transform="rotate(-9 210 85)"><path d="M6 85h64" stroke="#d9e8ee" stroke-width="3"/><path d="M58 76h24v18H58z" fill="#2fd0bf"/><path d="M82 72h18v26H82z" fill="#c9dde4"/><path d="M106 58h132v54H106q-6 0-6-7V65q0-7 6-7z" fill="url(#bl)"/><rect x="238" y="58" width="16" height="54" rx="3" fill="#17263a"/><rect x="254" y="78" width="124" height="14" fill="#dbe9ee"/><rect x="254" y="87" width="124" height="5" fill="#a9c2cc"/><rect x="374" y="52" width="11" height="66" rx="5" fill="#eef6f8"/><rect x="100" y="54" width="218" height="62" rx="8" fill="url(#gl)" stroke="#e6f3f6" stroke-width="2.500"/><rect x="314" y="42" width="10" height="86" rx="5" fill="#eef6f8"/><path d="M128 116v-13m22 13v-20m22 20v-13m22 13v-20m22 20v-13m22 13v-20m22 20v-13m22 13v-20" stroke="#fff" stroke-width="2"/><rect x="112" y="63" width="188" height="6" rx="3" fill="#fff" opacity=".55"/></g></svg></div>
+<div class="wrap tools"><label for="ex">Try an invented example</label><select id="ex"><option value="">Choose a case</option></select><button id="clear" type="button">Clear</button></div>
+</header>
+<main class="wrap grid">
+<form id="form" autocomplete="off" class="panel">
+  <div><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>Blood gas</h2><div class="f core" id="g0"></div><p class="hint" id="chk" style="margin-top:8px"></p></div>
+  <div><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9"/></svg>Electrolytes and other values <small class="hint">as many as you have</small></h2><div class="f" id="g1"></div></div>
+  <div><h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Patient</h2><div class="f" id="g2"></div></div>
+  <div><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 14l2 2 3-4M13 7h7M13 15h7"/></svg>Tick what applies</h2><div id="ticks" style="margin-top:8px"></div></div>
+</form>
+<section id="out" aria-live="polite" aria-label="Diagnosis"></section>
+</main>
+<button id="bar" type="button"></button>
+<footer><div class="wrap"><p class="made">Made by <b>Dr Bhavna Gupta</b><br><span class="hint">Anaesthesiologist | Critical Care Educator</span></p>
+<p><b>For qualified clinicians and trainees.</b> Not clinically validated and not a medical device. The clinical diagnosis is the best match among a fixed list of rules, using only what you enter. Confirm it at the bedside. It does not recommend treatment.</p>
+<p><b>Privacy.</b> Nothing you type leaves this page. Do not enter names or hospital numbers.</p>
+<details><summary>How the rules work, and sources</summary><p style="margin-top:6px">pH, PaCO₂ and HCO₃⁻ must agree (Henderson–Hasselbalch) before any diagnosis is shown. Compensation: Winter’s formula; 0.7 × (HCO₃⁻ − 24) + 40; 1 or 3.5–4 mmol/L up and 2 or 4–5 mmol/L down per 10 mmHg. Anion gap is corrected for albumin and is called raised above 16 unless you enter your own range. Each clinical diagnosis has required findings and weighted supporting findings. “Criteria met” means published criteria are fulfilled. “Best fit” means a support score of 2 or more; “Possible” means 1. The weights are teaching choices and have not been validated.</p>
+<p>Sources checked on PubMed: Winter’s formula, Albert 1967 <a href="https://doi.org/10.7326/0003-4819-66-2-312" target="_blank" rel="noopener">doi</a>; acid–base approach, Berend 2014 <a href="https://doi.org/10.1056/NEJMra1003327" target="_blank" rel="noopener">doi</a>; albumin correction, Figge 1998 <a href="https://doi.org/10.1097/00003246-199811000-00019" target="_blank" rel="noopener">doi</a>; compensation, Adrogué 2010 <a href="https://doi.org/10.1681/ASN.2009121211" target="_blank" rel="noopener">doi</a>; DKA and HHS criteria, Umpierrez 2024 <a href="https://doi.org/10.2337/dci24-0032" target="_blank" rel="noopener">doi</a>; septic shock, Singer 2016 <a href="https://doi.org/10.1001/jama.2016.0287" target="_blank" rel="noopener">doi</a>; ARDS, Berlin 2012 <a href="https://doi.org/10.1001/jama.2012.5669" target="_blank" rel="noopener">doi</a> and Matthay 2024 <a href="https://doi.org/10.1164/rccm.202303-0558WS" target="_blank" rel="noopener">doi</a>; salicylate, Palmer 2020 <a href="https://doi.org/10.1056/NEJMra2010852" target="_blank" rel="noopener">doi</a>.</p></details>
+</div></footer>
+<script>
+/* ABG Detective: deterministic calculation engine.
+ * Pure functions. No DOM, no network, no language model. Same input, same output.
+ * Internal units: mmHg, mmol/L, albumin g/dL, haemoglobin g/dL, FiO2 as a fraction, glucose mmol/L.
+ * null or undefined always means "not available". The engine never fills in a missing value.
+ */
+(function (root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make();
+  else root.ABGEngine = make();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
 
+  /* Every threshold the engine uses, in one place. "source" says what kind of rule it is. */
+  const RULES = {
+    adult: { ph: [7.35, 7.45], pco2: [35, 45], hco3: [22, 26] },
+    pregnancy: { ph: [7.40, 7.47], pco2: [28, 32], hco3: [18, 22] },
+    hh: { ok: 0.04, minor: 0.08 },            // pH units between printed and Henderson-Hasselbalch pH (app tolerance)
+    winterTol: 2,                              // mmHg
+    metAlkTol: 2,                              // mmHg
+    hco3Tol: 2,                                // mmol/L around respiratory compensation (app tolerance)
+    borderline: { pco2: 3, hco3: 1.5 },        // this far outside a band is "possible", further is "likely"
+    metAlkBorderline: 3,
+    ag: { assumedNormal: 12, notRaisedTo: 12, raisedAbove: 16, lowBelow: 3 }, // used only without a local range
+    delta: { nagma: 0.4, mixed: 0.8, alk: 2.0, minHco3Fall: 3 },
+    r: 0.8, waterVapour: 47
+  };
+
+  /* Plausibility: outside "hard" is treated as an entry error; outside "soft" is shown for a second look. */
+  const LIMITS = {
+    ph: { name: 'pH', hard: [6.5, 8.0], soft: [6.8, 7.8], unit: '' },
+    pco2: { name: 'PaCO₂', hard: [5, 250], soft: [10, 130], unit: 'mmHg' },
+    hco3: { name: 'HCO₃⁻', hard: [1, 80], soft: [3, 55], unit: 'mmol/L' },
+    po2: { name: 'PaO₂', hard: [10, 750], soft: [30, 600], unit: 'mmHg' },
+    so2: { name: 'SaO₂', hard: [5, 100], soft: [50, 100], unit: '%' },
+    be: { name: 'Base excess', hard: [-40, 40], soft: [-30, 30], unit: 'mmol/L' },
+    lactate: { name: 'Lactate', hard: [0, 40], soft: [0.2, 25], unit: 'mmol/L' },
+    na: { name: 'Sodium', hard: [80, 210], soft: [105, 175], unit: 'mmol/L' },
+    k: { name: 'Potassium', hard: [1, 12], soft: [1.8, 8.5], unit: 'mmol/L' },
+    cl: { name: 'Chloride', hard: [50, 170], soft: [70, 135], unit: 'mmol/L' },
+    ica: { name: 'Ionised calcium', hard: [0.2, 4], soft: [0.6, 2], unit: 'mmol/L' },
+    glucose: { name: 'Glucose', hard: [0.3, 110], soft: [1.5, 55], unit: 'mmol/L' },
+    albumin: { name: 'Albumin', hard: [0.5, 7], soft: [1, 5.6], unit: 'g/dL' },
+    hb: { name: 'Haemoglobin', hard: [1.5, 27], soft: [4, 22], unit: 'g/dL' },
+    fio2: { name: 'FiO₂', hard: [0.15, 1], soft: [0.21, 1], unit: 'fraction' },
+    temp: { name: 'Temperature', hard: [15, 45], soft: [30, 41.5], unit: '°C' },
+    ag: { name: 'Anion gap (reported)', hard: [-20, 70], soft: [0, 45], unit: 'mmol/L' }
+  };
+
+  const has = v => typeof v === 'number' && Number.isFinite(v);
+  const log10 = Math.log10;
+  const rd = (v, n = 1) => { const f = 10 ** n; return Math.round((v + Number.EPSILON) * f) / f; };
+
+  /* ---------- Single formulas ---------- */
+  const phFrom = (hco3, pco2) => 6.1 + log10(hco3 / (0.03 * pco2));
+  const hco3From = (ph, pco2) => 0.03 * pco2 * 10 ** (ph - 6.1);
+  const winters = h => ({ mid: 1.5 * h + 8, low: 1.5 * h + 8 - RULES.winterTol, high: 1.5 * h + 8 + RULES.winterTol });
+  const metAlkPco2 = h => { const m = 0.7 * (h - 24) + 40; return { mid: m, low: m - RULES.metAlkTol, high: m + RULES.metAlkTol }; };
+  function respBands(pco2) {
+    const d = pco2 - 40, t = RULES.hco3Tol;
+    if (d >= 0) {
+      const a = 24 + 0.1 * d, c1 = 24 + 0.35 * d, c2 = 24 + 0.4 * d;
+      return { dir: 'up', acute: { mid: a, low: a - t, high: a + t }, chronic: { mid: (c1 + c2) / 2, low: c1 - t, high: c2 + t } };
+    }
+    const a = 24 + 0.2 * d, c1 = 24 + 0.5 * d, c2 = 24 + 0.4 * d;
+    return { dir: 'down', acute: { mid: a, low: a - t, high: a + t }, chronic: { mid: (c1 + c2) / 2, low: c1 - t, high: c2 + t } };
+  }
+  const anionGap = (na, cl, h) => na - (cl + h);
+  const correctAG = (ag, alb) => ag + 2.5 * (4 - alb);
+  const standardBE = (ph, h) => 0.93 * (h - 24.4 + 14.8 * (ph - 7.4));
+  const pressureAtAltitude = m => 760 * (1 - 2.25577e-5 * m) ** 5.25588;
+  const alveolarPO2 = (fio2, pb, pco2) => fio2 * (pb - RULES.waterVapour) - pco2 / RULES.r;
+  /* Severinghaus 1979, with the PO2 shifted to pH 7.4 by a fixed Bohr coefficient of 0.48 */
+  function satFromPO2(po2, ph) {
+    const p = po2 * 10 ** (0.48 * ((has(ph) ? ph : 7.4) - 7.4));
+    return 100 / (23400 / (p ** 3 + 150 * p) + 1);
+  }
+  /* Stable PaCO2 that would leave this bicarbonate if an acute rise sits on a chronic one. Teaching estimate only. */
+  const baselinePco2 = (h, p) => (h - 24 + 15 - 0.1 * p) / 0.275;
+
+  /* ---------- Units ---------- */
+  const TO = {
+    pressure: { mmHg: v => v, kPa: v => v * 7.50062 },
+    glucose: { 'mmol/L': v => v, 'mg/dL': v => v / 18.016 },
+    lactate: { 'mmol/L': v => v, 'mg/dL': v => v / 9.008 },
+    albumin: { 'g/dL': v => v, 'g/L': v => v / 10 },
+    hb: { 'g/dL': v => v, 'g/L': v => v / 10, 'mmol/L': v => v * 1.6114 },
+    ica: { 'mmol/L': v => v, 'mg/dL': v => v * 0.2495 },
+    fio2: { '%': v => v / 100, fraction: v => v }
+  };
+  const UNIT_OF = { pco2: 'pressure', po2: 'pressure', glucose: 'glucose', lactate: 'lactate', albumin: 'albumin', hb: 'hb', ica: 'ica', fio2: 'fio2' };
+  const DEFAULT_UNITS = { pressure: 'mmHg', glucose: 'mg/dL', lactate: 'mmol/L', albumin: 'g/dL', hb: 'g/dL', ica: 'mmol/L', fio2: '%' };
+  function toInternal(raw, units) {
+    const u = Object.assign({}, DEFAULT_UNITS, units), out = {};
+    for (const k in raw) out[k] = !has(raw[k]) ? null : UNIT_OF[k] ? TO[UNIT_OF[k]][u[UNIT_OF[k]]](raw[k]) : raw[k];
+    return out;
+  }
+
+  /* ---------- Step 1: validation ---------- */
+  function validate(v, opt = {}) {
+    const issues = []; // {level:'block'|'warn'|'info', code, field, text, suggest?}
+    const add = (level, code, field, text, suggest) => issues.push({ level, code, field, text, suggest });
+    for (const k in LIMITS) {
+      if (!has(v[k])) continue;
+      const L = LIMITS[k];
+      if (v[k] < L.hard[0] || v[k] > L.hard[1]) {
+        let s = null;
+        if (k === 'ph' && v[k] >= 65 && v[k] <= 80) s = { field: 'ph', value: rd(v[k] / 10, 2), why: 'a lost decimal point' };
+        if (k === 'ph' && v[k] >= 650 && v[k] <= 800) s = { field: 'ph', value: rd(v[k] / 100, 2), why: 'a lost decimal point' };
+        if (k === 'ph' && v[k] >= 6500 && v[k] <= 8000) s = { field: 'ph', value: rd(v[k] / 1000, 3), why: 'a lost decimal point' };
+        if (k === 'fio2' && v.fio2 >= 0.0019 && v.fio2 <= 0.0101) s = { field: 'fio2', value: rd(v.fio2 * 1e4, 1), why: 'a fraction entered as a percentage' };
+        add('block', 'implausible', k, `${L.name} is outside the range compatible with a real sample. Check the entry and its unit.`, s);
+      } else if (v[k] < L.soft[0] || v[k] > L.soft[1]) add('warn', 'unusual', k, `${L.name} is extreme. It may be real; confirm it against the printout.`);
+    }
+    let hh = null;
+    if (has(v.ph) && has(v.pco2) && has(v.hco3) && v.pco2 > 0 && v.hco3 > 0) {
+      const expectedPh = phFrom(v.hco3, v.pco2), diff = v.ph - expectedPh, a = Math.abs(diff);
+      hh = { expectedPh, expectedHco3: hco3From(v.ph, v.pco2), diff, status: a <= RULES.hh.ok ? 'consistent' : a <= RULES.hh.minor ? 'minor' : 'discordant' };
+      if (hh.status !== 'consistent') {
+        const asKpa = Math.abs(v.ph - phFrom(v.hco3, v.pco2 * 7.50062)) <= RULES.hh.ok;
+        const asMm = Math.abs(v.ph - phFrom(v.hco3, v.pco2 / 7.50062)) <= RULES.hh.ok;
+        if (asKpa) add('block', 'unit', 'pco2', 'PaCO₂ fits this pH and HCO₃⁻ only if it was printed in kPa. Check the pressure unit.', { unit: 'pressure', value: 'kPa' });
+        else if (asMm) add('block', 'unit', 'pco2', 'PaCO₂ fits this pH and HCO₃⁻ only if it was printed in mmHg. Check the pressure unit.', { unit: 'pressure', value: 'mmHg' });
+        else if (hh.status === 'discordant') add('block', 'discordant', 'ph', `pH ${v.ph.toFixed(2)}, PaCO₂ ${rd(v.pco2)} and HCO₃⁻ ${rd(v.hco3)} cannot all be right: this PaCO₂ and HCO₃⁻ give pH ${expectedPh.toFixed(2)}. Suspect a transcription error, values from different samples, or an analyser fault.`);
+        else add('warn', 'hh-minor', 'hco3', `The three values do not fit exactly: calculated pH is ${expectedPh.toFixed(2)}, printed pH is ${v.ph.toFixed(2)}. ${opt.hco3Source === 'measured' ? 'A laboratory total CO₂ taken at another time often explains this.' : 'Check for a rounding or transcription error, or a bicarbonate from another sample.'}`);
+      }
+    }
+    const art = opt.sample === 'arterial';
+    if (has(v.po2) && has(v.so2)) {
+      const s = satFromPO2(v.po2, v.ph);
+      if (Math.abs(s - v.so2) > 8) add('warn', 'sat', 'so2', `SaO₂ ${rd(v.so2, 0)}% does not match PaO₂ ${rd(v.po2, 0)} mmHg (about ${rd(s, 0)}% expected on a standard curve). Consider carboxyhaemoglobin or methaemoglobin, a shifted curve, an entry error, or a pulse-oximeter reading entered as SaO₂.`);
+    }
+    if (art && has(v.po2) && v.po2 < 48 && (!has(v.so2) || v.so2 < 80)) add('warn', 'venous', 'po2', 'PaO₂ is in the venous range. Exclude a venous or mixed sample: compare with SpO₂ and repeat if they disagree.');
+    if (art && has(v.po2) && has(v.fio2) && has(v.pco2)) {
+      const pb = has(opt.pb) ? opt.pb : 780; // the highest realistic sea-level pressure, used only to detect the impossible
+      if (v.po2 > alveolarPO2(v.fio2, pb, v.pco2) + 8) add('warn', 'po2-high', 'po2', 'PaO₂ is higher than alveolar gas allows at this FiO₂. Check FiO₂, or suspect an air bubble in the syringe.');
+    }
+    if (has(v.be) && has(v.ph) && has(v.hco3)) {
+      const b = standardBE(v.ph, v.hco3);
+      if (Math.abs(b - v.be) > 5) add('warn', 'be', 'be', `Base excess ${rd(v.be)} does not fit this pH and HCO₃⁻ (about ${rd(b)} expected). Check the sign and the value.`);
+    }
+    if (has(v.ag) && has(v.na) && has(v.cl) && has(v.hco3)) {
+      const g = anionGap(v.na, v.cl, v.hco3), withK = has(v.k) ? g + v.k : null;
+      if (withK !== null && Math.abs(withK - v.ag) <= 1.5 && Math.abs(g - v.ag) > 1.5) add('info', 'ag-k', 'ag', 'The reported anion gap includes potassium. This app calculates it without potassium.');
+      else if (Math.abs(g - v.ag) > 3) add('warn', 'ag', 'ag', `Reported anion gap ${rd(v.ag)} differs from Na⁺ − (Cl⁻ + HCO₃⁻) = ${rd(g)}. The calculated value is used.`);
+    }
+    if (has(v.temp) && (v.temp < 35 || v.temp > 39)) add('info', 'temp', 'temp', 'Values are interpreted as measured at 37 °C (alpha-stat). If the printout is temperature-corrected, use the 37 °C column.');
+    if (has(v.na) && has(v.cl) && v.cl >= v.na) add('block', 'cl', 'cl', 'Chloride is not lower than sodium. The two may be swapped or misread.');
+    return { issues, hh, blocked: issues.some(i => i.level === 'block') };
+  }
+
+  /* ---------- Steps 2 to 4: acid-base ---------- */
+  const NAMES = {
+    MAc: 'Metabolic acidosis', MAl: 'Metabolic alkalosis', RAc: 'Respiratory acidosis', RAl: 'Respiratory alkalosis',
+    HAGMA: 'High anion gap metabolic acidosis', NAGMA: 'Normal anion gap metabolic acidosis'
+  };
+  const vs = (x, r) => x < r[0] ? 'low' : x > r[1] ? 'high' : 'normal';
+
+  function compMetabolic(kind, v) {
+    const band = kind === 'MAc' ? winters(v.hco3) : metAlkPco2(v.hco3), lim = kind === 'MAc' ? RULES.borderline.pco2 : RULES.metAlkBorderline;
+    const over = v.pco2 > band.high ? v.pco2 - band.high : v.pco2 < band.low ? v.pco2 - band.low : 0;
+    const out = {
+      rule: kind === 'MAc' ? "Winter's formula: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2" : 'Expected PaCO₂ = 0.7 × (HCO₃⁻ − 24) + 40 ± 2',
+      ref: kind === 'MAc' ? 'albert1967' : 'javaheri1982', variable: 'PaCO₂', unit: 'mmHg', actual: v.pco2,
+      expected: [{ label: 'Expected', low: band.low, high: band.high, mid: band.mid }],
+      difference: v.pco2 - band.mid, appropriate: over === 0, second: null
+    };
+    if (over) out.second = { code: over > 0 ? 'RAc' : 'RAl', certainty: Math.abs(over) <= lim ? 'possible' : 'likely', basis: `PaCO₂ ${rd(v.pco2)} is ${over > 0 ? 'above' : 'below'} the expected ${rd(band.low)}–${rd(band.high)} mmHg` };
+    out.verdict = over === 0 ? 'Appropriate respiratory compensation' : over > 0 ? 'PaCO₂ is higher than expected' : 'PaCO₂ is lower than expected';
+    return out;
+  }
+
+  function compRespiratory(v, chronicity) {
+    const b = respBands(v.pco2), up = b.dir === 'up', h = v.hco3;
+    const inA = h >= b.acute.low && h <= b.acute.high, inC = h >= b.chronic.low && h <= b.chronic.high;
+    const outer = up ? { lo: b.acute.low, hi: b.chronic.high } : { lo: b.chronic.low, hi: b.acute.high };
+    const out = {
+      rule: up ? 'HCO₃⁻ rises 1 (acute) or 3.5–4 (chronic) mmol/L per 10 mmHg rise in PaCO₂' : 'HCO₃⁻ falls 2 (acute) or 4–5 (chronic) mmol/L per 10 mmHg fall in PaCO₂',
+      ref: 'adrogue2010', variable: 'HCO₃⁻', unit: 'mmol/L', actual: h,
+      expected: [{ label: 'If acute', ...b.acute }, { label: 'If chronic', ...b.chronic }],
+      difference: h - (chronicity === 'chronic' ? b.chronic.mid : b.acute.mid), appropriate: true, second: null, phase: null
+    };
+    const second = (code, edge) => ({ code, certainty: Math.abs(h - edge) <= RULES.borderline.hco3 ? 'possible' : 'likely', basis: `HCO₃⁻ ${rd(h)} is ${h < edge ? 'below' : 'above'} the ${h < edge ? 'lowest' : 'highest'} expected value of ${rd(edge)} mmol/L` });
+    if (h < outer.lo) { out.appropriate = false; out.second = second('MAc', outer.lo); out.phase = 'below'; out.verdict = 'HCO₃⁻ is lower than any expected response'; }
+    else if (h > outer.hi) { out.appropriate = false; out.second = second('MAl', outer.hi); out.phase = 'above'; out.verdict = 'HCO₃⁻ is higher than any expected response'; }
+    else if (inA && inC) { out.phase = 'either'; out.verdict = 'Fits an acute or a chronic response; the change is too small to separate them'; }
+    else if (inA) {
+      out.phase = 'acute'; out.verdict = 'Fits an acute response';
+      if (chronicity === 'chronic') out.note = up ? 'The patient is reported to retain CO₂ long term, yet HCO₃⁻ is only at the acute level. Either there was no baseline retention, or a metabolic acidosis is lowering HCO₃⁻.' : 'A chronic process was reported, but HCO₃⁻ is at the acute level.';
+    } else if (inC) {
+      out.phase = 'chronic'; out.verdict = 'Fits a chronic (renal-compensated) response';
+      if (chronicity === 'acute') { out.appropriate = false; out.second = { code: up ? 'MAl' : 'MAc', certainty: 'possible', basis: `The onset is reported as acute, but HCO₃⁻ ${rd(h)} is at the chronic level` }; out.verdict = 'Fits a chronic response, which does not match the reported acute onset'; }
+    } else {
+      out.phase = 'intermediate'; out.verdict = 'Between the acute and chronic responses';
+      out.alternatives = up
+        ? ['Acute-on-chronic respiratory acidosis', 'Acute respiratory acidosis with renal compensation still developing (roughly the first 3–5 days)', 'Acute respiratory acidosis with a separate metabolic alkalosis']
+        : ['Respiratory alkalosis with renal compensation still developing (roughly 2–3 days)', 'Acute respiratory alkalosis with a separate metabolic acidosis'];
+      if (up && chronicity !== 'acute') { const p = baselinePco2(h, v.pco2); if (p > 45 && p < v.pco2) out.baseline = p; }
+      if (chronicity === 'acute') { out.appropriate = false; out.second = { code: up ? 'MAl' : 'MAc', certainty: 'possible', basis: `The onset is reported as acute, but HCO₃⁻ ${rd(h)} is beyond the acute range` }; }
+    }
+    return out;
+  }
+
+  function acidBase(v, opt = {}) {
+    if (!has(v.ph) || !has(v.pco2) || !has(v.hco3)) return null;
+    /* Pregnancy: its own ranges decide what is expected; the compensation rules (baseline 40 and 24) need adult limits. */
+    const inside = R => ['ph', 'pco2', 'hco3'].every(k => vs(v[k], R[k]) === 'normal');
+    const ref = opt.pregnant && inside(RULES.pregnancy) ? RULES.pregnancy : RULES.adult;
+    const st = { ph: vs(v.ph, ref.ph), pco2: vs(v.pco2, ref.pco2), hco3: vs(v.hco3, ref.hco3) };
+    const status = v.ph < ref.ph[0] ? 'acidaemia' : v.ph > ref.ph[1] ? 'alkalaemia' : 'normal';
+    const res = { ref, states: st, status, primary: null, borderline: false, coPrimary: null, comp: null, why: '', disorders: [], alternatives: [] };
+    const add = (code, certainty, basis) => { const e = res.disorders.find(d => d.code === code); if (!e) res.disorders.push({ code, name: NAMES[code], certainty, basis }); else if (certainty === 'likely') e.certainty = 'likely'; };
+    const run = code => { res.primary = code; res.comp = code[0] === 'M' ? compMetabolic(code, v) : compRespiratory(v, opt.chronicity); add(code, 'likely', 'Primary process'); if (res.comp.second) add(res.comp.second.code, res.comp.second.certainty, res.comp.second.basis); };
+    const { pco2: p, hco3: h } = st;
+
+    if (ref === RULES.pregnancy && status === 'normal' && p === 'normal' && h === 'normal') { res.why = 'pH, PaCO₂ and HCO₃⁻ all lie in the range expected in pregnancy, where chronic hyperventilation lowers PaCO₂ and the kidney lowers HCO₃⁻.'; return res; }
+    if (status === 'normal' && p === 'normal' && h === 'normal') { res.pregShift = !!opt.pregnant; res.why = opt.pregnant ? `These values would be normal outside pregnancy. In pregnancy PaCO₂ is usually about 28–32 mmHg and HCO₃⁻ 18–22 mmol/L, so ${v.pco2 > 34 ? 'this PaCO₂ is higher than expected and may mean relative hypoventilation.' : 'compare them with the stage of pregnancy.'}` : 'pH, PaCO₂ and HCO₃⁻ are all within the reference range.'; return res; }
+
+    if (status === 'acidaemia') {
+      if (p === 'high' && h === 'low') { run('MAc'); res.coPrimary = 'RAc'; add('RAc', 'likely', 'PaCO₂ is high while HCO₃⁻ is low: both push pH down'); res.why = 'pH is low, PaCO₂ is high and HCO₃⁻ is low. Each change alone lowers pH, so neither is compensation for the other: both are primary.'; }
+      else if (p === 'high') { run('RAc'); res.why = 'pH is low and PaCO₂ is high. HCO₃⁻ is not low, so the CO₂ rise explains the acidaemia.'; }
+      else if (h === 'low') { run('MAc'); res.why = 'pH is low and HCO₃⁻ is low. PaCO₂ is not high, so it cannot be the cause.'; }
+      else { res.borderline = true; run(v.hco3 < 24 && (24 - v.hco3) / 24 >= (v.pco2 - 40) / 40 ? 'MAc' : 'RAc'); res.why = 'pH is just below range while PaCO₂ and HCO₃⁻ are each within range. The larger proportional shift is shown as the leading process, with low confidence.'; }
+    } else if (status === 'alkalaemia') {
+      if (p === 'low' && h === 'high') { run('MAl'); res.coPrimary = 'RAl'; add('RAl', 'likely', 'PaCO₂ is low while HCO₃⁻ is high: both push pH up'); res.why = 'pH is high, PaCO₂ is low and HCO₃⁻ is high. Each change alone raises pH, so both are primary.'; }
+      else if (p === 'low') { run('RAl'); res.why = 'pH is high and PaCO₂ is low. HCO₃⁻ is not high, so the CO₂ fall explains the alkalaemia.'; }
+      else if (h === 'high') { run('MAl'); res.why = 'pH is high and HCO₃⁻ is high. PaCO₂ is not low, so it cannot be the cause.'; }
+      else { res.borderline = true; run((v.hco3 - 24) / 24 >= (40 - v.pco2) / 40 ? 'MAl' : 'RAl'); res.why = 'pH is just above range while PaCO₂ and HCO₃⁻ are each within range. The larger proportional shift is shown as the leading process, with low confidence.'; }
+    } else {
+      const acidSide = v.ph < 7.4;
+      if (p === 'high' && h === 'high') {
+        run(acidSide ? 'RAc' : 'MAl');
+        res.why = `pH is within range but PaCO₂ and HCO₃⁻ are both high. pH sits on the ${acidSide ? 'acid' : 'alkaline'} side of 7.40, which points to the ${acidSide ? 'respiratory acidosis' : 'metabolic alkalosis'} as the leading process, because compensation does not overcorrect.`;
+        const other = acidSide ? compMetabolic('MAl', v) : compRespiratory(v, opt.chronicity);
+        if (other.appropriate && other.phase !== 'intermediate') res.alternatives.push(`${acidSide ? 'Metabolic alkalosis with respiratory compensation' : 'Compensated chronic respiratory acidosis'} also fits these numbers. The history decides.`);
+        else if (acidSide && res.comp.appropriate) res.alternatives.push('A respiratory acidosis with a separate metabolic alkalosis can look identical. Diuretics, vomiting, steroids or a previous gas help to separate them.');
+      } else if (p === 'low' && h === 'low') {
+        const agHigh = opt.agRaised === true;
+        run(acidSide || agHigh ? 'MAc' : 'RAl');
+        res.why = `pH is within range but PaCO₂ and HCO₃⁻ are both low. ${agHigh ? 'The raised anion gap shows that a metabolic acidosis is present.' : `pH sits on the ${acidSide ? 'acid' : 'alkaline'} side of 7.40, which points to the ${acidSide ? 'metabolic acidosis' : 'respiratory alkalosis'} as the leading process.`}`;
+        if (!acidSide && !agHigh) res.alternatives.push('A metabolic acidosis with a separate respiratory alkalosis can look identical. The anion gap helps to separate them.');
+        if (acidSide && res.comp.second) res.alternatives.push('Compensated chronic respiratory alkalosis can give a similar pattern if the anion gap is normal.');
+      } else {
+        res.borderline = true;
+        const c = p === 'high' && h !== 'high' ? 'RAc' : p === 'low' && h !== 'low' ? 'RAl' : h === 'low' ? 'MAc' : h === 'high' ? 'MAl' : null;
+        if (p === 'high' && h === 'low') { run('MAc'); } else if (p === 'low' && h === 'high') { run('MAl'); } else run(c);
+        res.why = 'pH is within range and only one of PaCO₂ and HCO₃⁻ is outside it. This is a minor or early change, and the label carries low confidence.';
+      }
+    }
+    return res;
+  }
+
+  /* ---------- Steps 5 and 6: anion gap and delta ---------- */
+  function anion(v, opt = {}) {
+    if (!has(v.na) || !has(v.cl) || !has(v.hco3)) return null;
+    const local = has(opt.agLow) && has(opt.agHigh) && opt.agHigh > opt.agLow;
+    const measured = anionGap(v.na, v.cl, v.hco3), corrected = has(v.albumin) ? correctAG(measured, v.albumin) : null;
+    const used = corrected === null ? measured : corrected, normal = local ? (opt.agLow + opt.agHigh) / 2 : RULES.ag.assumedNormal;
+    let state;
+    if (local) state = used > opt.agHigh ? 'raised' : used < opt.agLow ? 'low' : 'normal';
+    else state = used > RULES.ag.raisedAbove ? 'raised' : used > RULES.ag.notRaisedTo ? 'indeterminate' : used < RULES.ag.lowBelow ? 'low' : 'normal';
+    const out = { measured, corrected, used, normal, local, range: local ? [opt.agLow, opt.agHigh] : null, state, hypoalbuminaemia: has(v.albumin) && v.albumin < 3.5, delta: null };
+    if (state === 'raised') {
+      const dAG = used - normal, dH = 24 - v.hco3;
+      out.delta = { dAG, dH, gap: dAG - dH, starting: v.hco3 + dAG, ratio: dH >= RULES.delta.minHco3Fall ? dAG / dH : null };
+      const r = out.delta.ratio;
+      out.delta.reading = r === null ? 'hidden' : r < RULES.delta.nagma ? 'nagma' : r < RULES.delta.mixed ? 'mixed' : r <= RULES.delta.alk ? 'pure' : 'alk';
+    }
+    return out;
+  }
+
+  /* Combine anion-gap findings with the pH/PaCO2/HCO3 classification */
+  function combine(ab, ag, v) {
+    if (!ab) return ab;
+    const d = ab.disorders, find = c => d.find(x => x.code === c), respPrimary = ab.primary && ab.primary[0] === 'R';
+    const drop = c => { const i = d.findIndex(x => x.code === c); if (i >= 0) return d.splice(i, 1)[0]; return null; };
+    ab.notes = [];
+    if (ag && ag.state === 'raised') {
+      const old = drop('MAc'), basis = `Anion gap ${rd(ag.used)} is raised${ag.corrected !== null ? ' after albumin correction' : ''}`;
+      const entry = { code: 'HAGMA', name: NAMES.HAGMA, certainty: 'likely', basis: old && old.basis === 'Primary process' ? 'Primary process' : basis };
+      if (old && ab.primary === 'MAc') d.unshift(entry); else d.push(entry);
+      const t = ag.delta;
+      if (t.reading === 'nagma' || t.reading === 'mixed') {
+        if (respPrimary && ab.primary === 'RAl') ab.notes.push('The delta ratio is low, but respiratory alkalosis also lowers HCO₃⁻, so a separate normal anion gap acidosis cannot be inferred from it.');
+        else d.push({ code: 'NAGMA', name: NAMES.NAGMA, certainty: t.ratio < 0.7 ? 'likely' : 'possible', basis: `Delta ratio ${rd(t.ratio, 2)}: HCO₃⁻ has fallen more than the anion gap has risen` });
+      } else if (t.reading === 'alk' || (t.reading === 'hidden' && t.gap > 6)) {
+        const b = t.ratio ? `Delta ratio ${rd(t.ratio, 2)}: HCO₃⁻ is higher than the anion gap predicts` : `Anion gap is up by ${rd(t.dAG)} but HCO₃⁻ has hardly fallen`;
+        if (ab.primary === 'RAc') ab.notes.push(`${b}. In respiratory acidosis this can be renal compensation or a metabolic alkalosis; the ratio cannot tell them apart.`);
+        else if (!find('MAl')) d.push({ code: 'MAl', name: NAMES.MAl, certainty: 'likely', basis: `${b}, so a metabolic alkalosis or a high baseline HCO₃⁻ is present` });
+      }
+      if (!ab.primary) { ab.hidden = true; ab.why += ' However, the anion gap is raised: a metabolic acidosis is present and an opposing process is hiding it.'; }
+    } else if (ag && find('MAc')) {
+      const m = find('MAc');
+      if (ag.state === 'normal' || ag.state === 'low') { m.code = 'NAGMA'; m.name = NAMES.NAGMA; }
+      else { m.name = 'Metabolic acidosis, anion gap indeterminate'; ab.notes.push('The anion gap falls between the older (8–16) and newer (about 3–12) reference ranges. Enter your laboratory range to classify it.'); }
+    }
+    const kinds = new Set(d.map(x => ({ HAGMA: 'MAc', NAGMA: 'MAc' })[x.code] || x.code));
+    const firm = new Set(d.filter(x => x.certainty === 'likely').map(x => ({ HAGMA: 'MAc', NAGMA: 'MAc' })[x.code] || x.code));
+    ab.processes = kinds.size; ab.firmProcesses = firm.size;
+    ab.mixed = d.length > 1; ab.triple = firm.size >= 3;
+    const w = [...kinds];
+    ab.mixedLabel = d.length < 2 ? 'No second disorder detected' : ab.triple ? 'Triple acid–base disorder' :
+      kinds.size === 1 ? 'Mixed high and normal anion gap metabolic acidosis' :
+      w.includes('MAc') && w.includes('RAc') ? 'Mixed metabolic and respiratory acidosis' :
+      w.includes('MAl') && w.includes('RAl') && kinds.size === 2 ? 'Mixed metabolic and respiratory alkalosis' :
+      w.includes('MAc') && w.includes('MAl') && kinds.size === 2 ? 'Metabolic acidosis with metabolic alkalosis' :
+      kinds.size === 3 ? 'Possible triple acid–base disorder' : 'Mixed disorder with opposing effects on pH';
+    if (d.length > 1 && !d.slice(1).some(x => x.certainty === 'likely') && !/^Possible/.test(ab.mixedLabel)) ab.mixedLabel = 'Possible: ' + ab.mixedLabel.charAt(0).toLowerCase() + ab.mixedLabel.slice(1);
+    return ab;
+  }
+
+  /* ---------- Step 7: oxygenation ---------- */
+  function oxygen(v, opt = {}) {
+    if (!has(v.po2)) return { available: false, reason: 'PaO₂ was not entered.' };
+    if (opt.sample !== 'arterial') return { available: false, reason: opt.sample === 'venous' ? 'This is a venous sample. Arterial oxygenation cannot be assessed from it.' : opt.sample === 'capillary' ? 'This is a capillary sample. Its PO₂ is not a reliable measure of arterial oxygenation.' : 'The sample type is unknown, so PO₂ cannot be treated as arterial.' };
+    const out = { available: true, po2: v.po2, level: v.po2 < 40 ? 'severe' : v.po2 < 60 ? 'significant' : v.po2 < 80 ? 'mild' : v.po2 > 120 && has(v.fio2) && v.fio2 > 0.21 ? 'high' : 'adequate', pf: null, pfBand: null, pao2A: null, aa: null, aaExpected: null, aaReason: null };
+    if (has(v.fio2)) { out.pf = v.po2 / v.fio2; out.pfBand = out.pf <= 100 ? '≤100' : out.pf <= 200 ? '101–200' : out.pf <= 300 ? '201–300' : '>300'; out.estimated = !!opt.fio2Estimated; }
+    if (!has(v.fio2)) out.aaReason = 'FiO₂ is not available.';
+    else if (!has(v.pco2)) out.aaReason = 'PaCO₂ is not available.';
+    else if (!has(opt.pb)) out.aaReason = 'Barometric pressure or altitude is needed.';
+    else if (opt.ecmo) out.aaReason = 'Not valid on ECMO: gas exchange does not take place only in the lung.';
+    else {
+      out.pb = opt.pb; out.pao2A = alveolarPO2(v.fio2, opt.pb, v.pco2); out.aa = out.pao2A - v.po2;
+      if (v.fio2 <= 0.22 && has(opt.age)) { out.aaExpected = opt.age / 4 + 4; out.aaState = out.aa < -8 ? 'impossible' : out.aa > out.aaExpected + 10 ? 'widened' : out.aa > out.aaExpected ? 'borderline' : 'normal'; }
+      else out.aaState = out.aa < -8 ? 'impossible' : 'uninterpreted';
+    }
+    return out;
+  }
+
+  /* ---------- Step 8: ventilation ---------- */
+  function ventilation(v, ab, opt = {}) {
+    if (!has(v.pco2)) return null;
+    const ref = opt.pregnant ? RULES.pregnancy.pco2 : RULES.adult.pco2, s = vs(v.pco2, ref);
+    const out = { pco2: v.pco2, state: s === 'high' ? 'hypercapnia' : s === 'low' ? 'hypocapnia' : 'normal', marked: v.pco2 >= 60, mv: null };
+    if (has(opt.tv) && has(opt.rr)) out.mv = opt.tv * opt.rr / 1000;
+    if (ab && ab.primary === 'RAc' && ab.comp) out.aoc = ab.comp.phase === 'intermediate' && opt.chronicity !== 'acute';
+    if (has(v.hco3) && v.hco3 < 22) { const w = winters(v.hco3); out.relative = v.pco2 > w.high && s !== 'high'; }
+    return out;
+  }
+
+  /* ---------- Serial comparison ---------- */
+  function compare(prev, now) {
+    const rows = [];
+    for (const [k, n] of [['ph', 2], ['pco2', 1], ['hco3', 1], ['po2', 0], ['lactate', 1]]) if (has(prev[k]) && has(now[k])) rows.push({ key: k, name: LIMITS[k].name, unit: LIMITS[k].unit, prev: prev[k], now: now[k], delta: rd(now[k] - prev[k], n), dp: n });
+    if (has(prev.po2) && has(prev.fio2) && has(now.po2) && has(now.fio2)) rows.push({ key: 'pf', name: 'P/F ratio', unit: 'mmHg', prev: prev.po2 / prev.fio2, now: now.po2 / now.fio2, delta: rd(now.po2 / now.fio2 - prev.po2 / prev.fio2, 0), dp: 0 });
+    return rows;
+  }
+
+  /* ---------- One call for everything ---------- */
+  function analyse(v, opt = {}) {
+    const validation = validate(v, opt);
+    const missingCore = ['ph', 'pco2', 'hco3'].filter(k => !has(v[k]));
+    const out = { values: v, options: opt, validation, missingCore, status: missingCore.length ? 'incomplete' : validation.blocked ? 'blocked' : 'ok' };
+    out.ag = validation.blocked ? null : anion(v, opt);
+    const ab = validation.blocked || missingCore.length ? null : acidBase(v, { ...opt, agRaised: !!out.ag && out.ag.state === 'raised' });
+    out.ab = combine(ab, out.ag, v);
+    if (out.ab && opt.sample !== 'arterial') { // PCO2 is not arterial: respiratory conclusions are never firm
+      out.ab.provisional = true;
+      out.ab.disorders.forEach(d => { if (d.code[0] === 'R') d.certainty = 'possible'; });
+    }
+    out.oxygen = validation.blocked ? { available: false, reason: 'Withheld until the flagged values are resolved.' } : oxygen(v, opt);
+    out.ventilation = validation.blocked || opt.sample === 'venous' ? null : ventilation(v, out.ab, opt);
+    return out;
+  }
+
+  return { VERSION: '1.0.0', RULES, LIMITS, NAMES, UNIT_OF, DEFAULT_UNITS, TO, has, rd, phFrom, hco3From, winters, metAlkPco2, respBands, anionGap, correctAG, standardBE, pressureAtAltitude, alveolarPO2, satFromPO2, baselinePco2, toInternal, validate, acidBase, anion, combine, oxygen, ventilation, compare, analyse };
+});
+
+</script><script>
+/* Clinical reasoning layer. Reads the engine's result and the interview answers; never recalculates and never guesses.
+ * Fixed rules only: the same case always gives the same text. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js')); else root.ABGReason = make(root.ABGEngine); })(typeof self !== 'undefined' ? self : this, function (E) {
+  'use strict';
+  const { has, rd } = E, n0 = v => rd(v, 0), rng = b => `${rd(b.low)}–${rd(b.high)}`;
+  const OPT = {
+    setting: { ot: 'Operation theatre / perioperative', icu: 'ICU', ed: 'Emergency department', pacu: 'PACU / recovery', ward: 'Ward', other: 'Other', unknown: 'Unknown / not available' },
+    group: { adult: 'Adult', paed: 'Paediatric' },
+    conditions: { distress: 'Respiratory distress', shock: 'Shock / haemodynamic instability', sepsis: 'Sepsis', arrest: 'Cardiac arrest / post-ROSC', dka: 'DKA / suspected metabolic crisis', renal: 'Renal failure', copd: 'COPD / chronic respiratory disease', neuro: 'Neurological deterioration', postop: 'Intraoperative or postoperative patient', stable: 'Stable patient', other: 'Other', unknown: 'Unknown / not available' },
+    chronic: { copd: 'COPD', ohs: 'Obesity hypoventilation', nmd: 'Neuromuscular disease', ckd: 'Chronic kidney disease', liver: 'Liver disease', diabetes: 'Diabetes', cardiac: 'Heart failure', none: 'None known', unknown: 'Unknown / not available' },
+    support: { room: 'Room air', supp: 'Supplemental oxygen (Venturi or other)', nasal: 'Nasal cannula', mask: 'Face mask', nrb: 'Non-rebreathing mask', hfnc: 'HFNC', niv: 'NIV', imv: 'Invasive mechanical ventilation', ecmo: 'ECMO', other: 'Other', unknown: 'Unknown / not available' },
+    chronicity: { acute: 'Acute (hours to 2 days)', chronic: 'Known long-term CO₂ retention or chronic change', unknown: 'Unknown / not available' },
+    factors: { opioid: 'Opioids or sedatives', nmb: 'Recent neuromuscular blockade', saline: 'Large-volume 0.9% saline', vomiting: 'Vomiting or gastric drainage', diarrhoea: 'Diarrhoea or bowel fistula', diuretic: 'Loop or thiazide diuretic', acetazolamide: 'Acetazolamide', steroid: 'Corticosteroids', transfusion: 'Large transfusion (citrate)', bicarb: 'Bicarbonate given', metformin: 'Metformin', sglt2: 'SGLT2 inhibitor', adrenaline: 'Adrenaline or β-agonist', vasopressor: 'Vasopressor infusion', salicylate: 'Salicylate exposure', toxin: 'Other suspected toxin', alcohol: 'Alcohol excess', starvation: 'Prolonged fasting', laparoscopy: 'CO₂ pneumoperitoneum', seizure: 'Recent seizure', none: 'None of these', unknown: 'Unknown / not available' }
+  };
+
+  function options(ctx, v) {
+    const pb = ctx.pbMode === 'sea' ? 760 : ctx.pbMode === 'alt' && has(ctx.alt) ? E.pressureAtAltitude(ctx.alt) : ctx.pbMode === 'pb' && has(ctx.pb) ? ctx.pb : null;
+    return { sample: ctx.sample, hco3Source: ctx.hco3Source, chronicity: ctx.chronicity || 'unknown', pregnant: ctx.pregnant === 'yes', age: has(ctx.age) ? ctx.age : null, pb, fio2Estimated: !!ctx.fio2Estimated, ecmo: ctx.support === 'ecmo', tv: ctx.tv, rr: ctx.rr, agLow: ctx.agLow, agHigh: ctx.agHigh };
+  }
+
+  const CAUSES = {
+    HAGMA: [
+      ['Lactic acidosis', c => c.v.lactate > 4 || (c.v.lactate > 2 && c.on('shock', 'sepsis', 'arrest')), 'lactate is raised'],
+      ['Ketoacidosis (diabetic, alcoholic, starvation, SGLT2 inhibitor)', c => c.on('dka') || c.fx('alcohol', 'starvation', 'sglt2') || (c.ch('diabetes') && c.v.glucose > 14), 'history or glucose fits; measure ketones'],
+      ['Uraemia', c => c.on('renal') || c.ch('ckd'), 'renal failure is reported'],
+      ['Salicylate poisoning', c => c.fx('salicylate'), 'exposure is reported; measure a level'],
+      ['Toxic alcohol or other toxin', c => c.fx('toxin'), 'exposure is suspected; measure an osmolar gap'],
+      ['Metformin-associated lactic acidosis', c => c.fx('metformin'), 'metformin use is reported'],
+      ['5-oxoproline (paracetamol, malnutrition) or rhabdomyolysis', () => false]],
+    NAGMA: [
+      ['Chloride load from 0.9% saline', c => c.fx('saline'), 'large-volume saline is reported'],
+      ['Gastrointestinal bicarbonate loss', c => c.fx('diarrhoea'), 'diarrhoea or fistula is reported'],
+      ['Renal tubular acidosis or early renal failure', c => c.on('renal') || c.ch('ckd'), 'kidney disease is reported'],
+      ['Recovery phase of DKA', c => c.on('dka'), 'DKA is reported'],
+      ['Acetazolamide', c => c.fx('acetazolamide'), 'use is reported'], ['Ureteric diversion', () => false]],
+    MAl: [
+      ['Vomiting or gastric drainage', c => c.fx('vomiting'), 'gastric loss is reported'], ['Diuretic therapy', c => c.fx('diuretic'), 'diuretic use is reported'],
+      ['Post-hypercapnic state', c => c.vent && (c.on('copd') || c.ch('copd', 'ohs', 'nmd') || c.ctx.chronicity === 'chronic'), 'a chronic CO₂ retainer is on ventilatory support'],
+      ['Citrate load', c => c.fx('transfusion'), 'large transfusion is reported'], ['Bicarbonate administration', c => c.fx('bicarb'), 'bicarbonate was given'],
+      ['Steroid or mineralocorticoid effect', c => c.fx('steroid'), 'steroid use is reported'], ['Potassium depletion', c => c.v.k < 3.5, 'potassium is low'], ['Contraction alkalosis', () => false]],
+    RAc: [
+      ['Opioid or sedative hypoventilation', c => c.fx('opioid'), 'exposure is reported'], ['Residual neuromuscular blockade or weakness', c => c.fx('nmb') || c.ch('nmd'), 'the history fits'],
+      ['Chronic lung disease, with or without an exacerbation', c => c.on('copd') || c.ch('copd'), 'chronic lung disease is reported'], ['Ventilator settings below current need', c => c.vent, 'the patient is on ventilatory support'],
+      ['CO₂ absorption from pneumoperitoneum', c => c.fx('laparoscopy'), 'laparoscopy is reported'], ['Obesity hypoventilation', c => c.ch('ohs'), 'reported'],
+      ['Reduced consciousness', c => c.on('neuro', 'arrest'), 'reported'], ['Respiratory muscle fatigue', c => c.on('distress', 'sepsis') && !c.vent, 'respiratory distress or high demand is reported'],
+      ['Airway obstruction, pneumothorax or a circuit fault', () => false], ['Increased CO₂ production (fever, malignant hyperthermia)', () => false]],
+    RAl: [
+      ['Hypoxaemia-driven hyperventilation', c => c.art && c.v.po2 < 65, 'PaO₂ is low'], ['Sepsis', c => c.on('sepsis'), 'sepsis is reported'], ['Salicylate effect', c => c.fx('salicylate'), 'exposure is reported'],
+      ['Ventilator set above current need', c => c.vent, 'the patient is on ventilatory support'], ['Liver disease', c => c.ch('liver'), 'liver disease is reported'], ['Pregnancy', c => c.ctx.pregnant === 'yes', 'pregnancy is reported'],
+      ['Brainstem or other central cause', c => c.on('neuro'), 'neurological change is reported'], ['Pulmonary embolism, asthma or pneumonia', c => c.on('distress'), 'respiratory distress is reported'], ['Pain or anxiety, after excluding the above', () => false]]
+  };
+
+  const TEACH = {
+    HAGMA: { q: ['What makes an anion gap look normal when unmeasured acids are present?', 'Low albumin is the commonest reason: each 1 g/dL fall lowers the gap by about 2.5 mmol/L. Bromide, lithium, paraproteins and laboratory error can also lower it.'], mistakes: ['Stopping at “lactic acidosis” without checking ketones, renal function and toxins.', 'Reading the anion gap without the albumin.', 'Calling the low PaCO₂ a second disorder when it matches Winter’s prediction.'], memory: ['GOLD MARK for high-gap causes: Glycols, Oxoproline, L-lactate, D-lactate, Methanol, Aspirin, Renal failure, Ketoacidosis.', 'A memory aid, not a complete list.'], pearl: 'If the lactate explains only part of the gap, something else is making acid.', home: 'Correct the gap for albumin, then ask whether lactate, ketones and renal failure account for all of it.', refs: ['figge1998', 'kraut2007', 'krautlactate2014'] },
+    NAGMA: { q: ['How does 0.9% saline cause acidosis when it contains no acid?', 'It has a strong ion difference of zero. A large volume raises chloride more than sodium, lowers the plasma strong ion difference and dilutes bicarbonate, so pH falls.'], mistakes: ['Chasing hypoperfusion when chloride explains the acidosis.', 'Forgetting that a low albumin can hide a raised gap.', 'Giving more saline for an acidosis that saline caused.'], memory: ['Look at chloride first, then gut, then kidney.', 'Chloride given, bicarbonate lost from the bowel, or acid not excreted by the kidney.'], pearl: 'The urine anion gap or osmolar gap separates bowel loss from renal tubular acidosis.', home: 'When the gap is normal, follow the chloride.', refs: ['berend2014', 'kraut2007'] },
+    MAc: { q: ['Why must PaCO₂ be compared with a predicted value and not with 40 mmHg?', 'In metabolic acidosis the healthy response is hyperventilation. A PaCO₂ of 38 with HCO₃⁻ 12 means ventilation is failing, though 38 is inside the reference range.'], mistakes: ['Calling a “normal” PaCO₂ reassuring.', 'Naming a cause before calculating the anion gap.', 'Labelling compensation as respiratory alkalosis.'], memory: ['1.5 times the bicarb, plus 8, give or take 2.', 'As a quick check, expected PaCO₂ is close to the last two digits of the pH (7.25 → about 25), in the mid range.'], pearl: 'Compensation never brings pH fully back to normal. If pH is normal, look for a second process.', home: 'Predict PaCO₂ first, then look at the measured one.', refs: ['albert1967', 'berend2014'] },
+    MAl: { q: ['Why does metabolic alkalosis persist after vomiting stops?', 'Volume, chloride and potassium depletion make the kidney hold on to bicarbonate. The alkalosis is generated in the stomach but maintained by the kidney.'], mistakes: ['Treating a compensatory PaCO₂ of 50 as respiratory failure.', 'Ignoring chloride and potassium.', 'Ventilating a chronic CO₂ retainer to a normal PaCO₂.'], memory: ['PaCO₂ rises 0.7 for every 1 of bicarbonate.', 'Compensation seldom takes PaCO₂ above about 55 mmHg.'], pearl: 'Urine chloride helps to separate chloride-responsive from chloride-resistant alkalosis, unless diuretics were just given.', home: 'Ask what made the alkalosis, and what is keeping it going.', refs: ['javaheri1982', 'seifter2014'] },
+    RAc: { q: ['How do you tell acute from chronic CO₂ retention on one gas?', 'Use bicarbonate. It rises about 1 mmol/L per 10 mmHg if acute and 3.5–4 if chronic. A value between the two suggests acute-on-chronic, or compensation still developing.'], mistakes: ['Judging urgency by PaCO₂ and not by pH and the patient’s state.', 'Reading a normal SpO₂ on oxygen as normal ventilation.', 'Aiming for a normal PaCO₂ in a chronic retainer.'], memory: ['1 – 4 – 2 – 5 for each 10 mmHg.', 'Up 1 acute and up 4 chronic for high CO₂; down 2 acute and down 5 chronic for low CO₂.'], pearl: 'The A–a gradient separates pure hypoventilation (normal gradient) from lung disease (wide gradient).', home: 'PaCO₂ shows how much; bicarbonate shows how long; pH shows how urgent.', refs: ['brackett1965', 'schwartz1965', 'adrogue2010'] },
+    RAl: { q: ['A breathless patient’s PaCO₂ rises from 28 to 40 mmHg without treatment. Is this good news?', 'Often not. If respiratory effort is still high, a “normal” PaCO₂ suggests fatigue and impending ventilatory failure.'], mistakes: ['Blaming anxiety before excluding hypoxaemia, sepsis, embolism and salicylate.', 'Missing a high anion gap acidosis behind a near-normal pH.', 'Reading the low HCO₃⁻ as metabolic acidosis when it fits compensation.'], memory: ['1 – 4 – 2 – 5 for each 10 mmHg.', 'For low CO₂: bicarbonate falls 2 if acute and 4–5 if chronic.'], pearl: 'Respiratory alkalosis is often the first gas change in sepsis.', home: 'Hyperventilation is a sign. Find what is driving it.', refs: ['arbus1969', 'krapf1991', 'palmer2020'] },
+    normal: { q: ['Can a patient with a normal pH, PaCO₂ and HCO₃⁻ have a serious acid–base disorder?', 'Yes. A high anion gap acidosis and a metabolic alkalosis can cancel each other. The anion gap is the clue.'], mistakes: ['Stopping when the three values look normal.', 'Reading PaO₂ without FiO₂.', 'Ignoring the clinical trajectory.'], memory: ['Three normal numbers still need a fourth: the anion gap.', 'And a fifth: FiO₂.'], pearl: 'Compare with the patient’s own baseline, not only with the reference range.', home: 'A normal gas is one observation at one moment.', refs: ['berend2014', 'kraut2007'] }
+  };
+
+  const phaseName = (code, comp, ctx) => {
+    if (code === 'RAc') return ({ acute: 'Acute respiratory acidosis', chronic: 'Compensated chronic respiratory acidosis', intermediate: ctx.chronicity === 'chronic' ? 'Acute-on-chronic respiratory acidosis' : ctx.chronicity === 'acute' ? 'Acute respiratory acidosis' : 'Respiratory acidosis, partly compensated (possible acute-on-chronic)' })[comp.phase] || 'Respiratory acidosis';
+    if (code === 'RAl') return ({ acute: 'Acute respiratory alkalosis', chronic: 'Chronic respiratory alkalosis', intermediate: 'Respiratory alkalosis, partly compensated' })[comp.phase] || 'Respiratory alkalosis';
+    return null;
+  };
+
+  function reason(r, ctx) {
+    const v = r.values, ab = r.ab, ag = r.ag, ox = r.oxygen, ve = r.ventilation;
+    const on = (...k) => k.some(x => (ctx.conditions || []).includes(x)), fx = (...k) => k.some(x => (ctx.factors || []).includes(x)), ch = (...k) => k.some(x => (ctx.chronic || []).includes(x));
+    const vent = ['imv', 'niv', 'ecmo'].includes(ctx.support), art = ctx.sample === 'arterial';
+    const C = { v, ctx, on, fx, ch, vent, art };
+    const out = { refs: new Set(['berend2014']) }, cite = (...i) => i.forEach(x => out.refs.add(x));
+    const cx = c => !['unknown', undefined].includes(c), hasContext = (ctx.conditions || []).some(cx) || (ctx.factors || []).some(x => cx(x) && x !== 'none');
+
+    /* headline */
+    const acid = ab && ab.disorders.some(d => ['HAGMA', 'NAGMA', 'MAc'].includes(d.code)), confounded = ab && ab.primary && ab.primary[0] === 'R' && acid;
+    const names = !ab ? [] : ab.disorders.map((d, i) => {
+      let nm = i === 0 && ab.primary && ab.primary === d.code && !confounded ? phaseName(d.code, ab.comp, ctx) || d.name : d.name;
+      if (i === 0 && ab.borderline) nm = 'Minor or early ' + nm.toLowerCase();
+      return d.certainty === 'possible' && i > 0 ? 'possible ' + nm.toLowerCase() : i > 0 ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm;
+    });
+    out.names = names;
+    out.headline = !ab ? 'Acid–base interpretation withheld' : names.length ? (ab.disorders.length === 2 && ab.disorders[0].code === 'HAGMA' && ab.disorders[1].code === 'NAGMA' ? (ab.disorders[1].certainty === 'possible' ? 'High anion gap metabolic acidosis with possible normal anion gap acidosis' : 'Mixed high and normal anion gap metabolic acidosis') : names[0] + (names.length > 1 ? ' with ' + names.slice(1).join(' and ') : '')) : ab.pregShift ? 'Normal outside pregnancy, but not the expected pattern in pregnancy' : ctx.pregnant === 'yes' ? 'Within the expected range for pregnancy' : 'No acid–base disorder detected';
+    out.status = !ab ? '' : `${{ acidaemia: 'Acidaemia', alkalaemia: 'Alkalaemia', normal: 'pH within range' }[ab.status]} (pH ${v.ph.toFixed(2)})`;
+    out.primary = !ab ? 'pH, PaCO₂ and HCO₃⁻ are all needed.' : ab.why;
+
+    /* compensation */
+    out.comp = [];
+    if (ab && ab.comp) {
+      const c = ab.comp; cite(c.ref); if (ab.primary === 'RAl') cite('arbus1969', 'krapf1991'); if (ab.primary === 'RAc') cite('brackett1965', 'schwartz1965');
+      out.comp.push(c.verdict + '.');
+      if (ab.primary[0] === 'M' && c.second && c.second.code === 'RAc') out.comp.push(ctx.support === 'imv' ? 'PaCO₂ is set by the ventilator here, so read this as ventilation that does not match the acid load, not as a diagnosis of lung disease.' : v.pco2 <= 45 ? 'PaCO₂ is not above the reference range, but it is too high for this bicarbonate.' : '');
+      if (ab.primary[0] === 'M' && c.second && c.second.code === 'RAl' && ctx.support === 'imv') out.comp.push('PaCO₂ is set by the ventilator here, so this may reflect settings and not the patient’s own drive.');
+      if (c.appropriate && ab.primary[0] === 'M') out.comp.push('This is compensation, not a second disorder.');
+      if (confounded) out.comp.push('A metabolic acidosis is also lowering HCO₃⁻, so this value cannot be used to time the respiratory change.');
+      if (c.note) out.comp.push(c.note);
+      if (c.alternatives) out.comp.push('Explanations that fit: ' + c.alternatives.join('; ') + '.');
+      if (c.baseline) out.comp.push(`If this is acute-on-chronic, the two rules together suggest a usual PaCO₂ near ${n0(c.baseline)} mmHg. Teaching estimate only; look for an old gas.`);
+      if (ab.primary === 'MAc') out.comp.push('Respiratory compensation takes about 12–24 hours to develop fully.');
+      if (ab.provisional) out.comp.push('The sample is not confirmed as arterial, so this comparison is provisional.');
+      out.comp = out.comp.filter(Boolean);
+    }
+    out.mixed = !ab ? [] : [ab.mixedLabel + '.', ...ab.disorders.slice(1).map(d => `${d.name} (${d.certainty}): ${d.basis}.`), ...ab.notes, ...ab.alternatives];
+
+    /* anion gap */
+    out.ag = [];
+    if (!ag) { const lack = [['na', 'sodium'], ['cl', 'chloride'], ['hco3', 'HCO₃⁻']].filter(x => !has(v[x[0]])).map(x => x[1]); out.ag.push(lack.length ? `Not calculated: ${lack.join(' and ')} not available.` : 'Withheld until the flagged values are resolved.'); }
+    else {
+      cite('kraut2007');
+      out.ag.push(`AG = ${rd(v.na)} − (${rd(v.cl)} + ${rd(v.hco3)}) = ${rd(ag.measured)} mmol/L.`);
+      if (ag.corrected !== null) { cite('figge1998'); out.ag.push(`Albumin-corrected AG = ${rd(ag.measured)} + 2.5 × (4 − ${rd(v.albumin)}) = ${rd(ag.corrected)} mmol/L.`); if (ag.hypoalbuminaemia) out.ag.push('Albumin is low, so the uncorrected gap underestimates unmeasured anions.'); }
+      else out.ag.push('Albumin is not available. If it is low, the true gap is higher than this.');
+      out.ag.push(`${{ raised: 'Raised', normal: 'Not raised', low: 'Low: check for laboratory error, low albumin, paraprotein, lithium or bromide', indeterminate: 'Indeterminate' }[ag.state]} against ${ag.local ? `your range of ${ag.range[0]}–${ag.range[1]}` : 'an assumed range (no local range entered; ≤12 not raised, >16 raised)'}.`);
+      const d = ag.delta;
+      if (d) {
+        cite('rastegar2007');
+        out.ag.push(d.ratio === null ? `Delta: the gap is up by ${rd(d.dAG)} but HCO₃⁻ is down by only ${rd(Math.max(d.dH, 0))}. A ratio is not reliable here.` : `Delta ratio = (${rd(ag.used)} − ${rd(ag.normal)}) / (24 − ${rd(v.hco3)}) = ${rd(d.ratio, 2)}.`);
+        out.ag.push({ nagma: 'Mostly a normal anion gap acidosis, with a small rise in unmeasured anions.', mixed: 'Suggests an additional normal anion gap acidosis.', pure: 'Fits an isolated high anion gap acidosis.', alk: 'Suggests an associated metabolic alkalosis, or a bicarbonate that was high beforehand.', hidden: d.gap > 6 ? 'Suggests a metabolic alkalosis hiding the acidosis.' : 'Too small a change to classify.' }[d.reading]);
+        out.ag.push(`Assumes a normal gap of ${rd(ag.normal)} and a starting HCO₃⁻ of 24. The ratio varies widely between patients, so treat it as a pointer.`);
+      }
+    }
+
+    /* oxygenation */
+    out.oxy = [];
+    if (!ox.available) out.oxy.push(ox.reason);
+    else {
+      out.oxy.push(`PaO₂ ${n0(v.po2)} mmHg${has(v.fio2) ? ` on FiO₂ ${n0(v.fio2 * 100)}%${ctx.fio2Estimated ? ' (estimated)' : ''}` : ''}: ${{ severe: 'severe hypoxaemia', significant: 'significant hypoxaemia', mild: 'mildly reduced; relate it to age and FiO₂', adequate: 'adequate', high: 'above usual need' }[ox.level]}.`);
+      if (!has(v.fio2)) out.oxy.push('FiO₂ is not known, so P/F ratio and A–a gradient cannot be calculated and PaO₂ cannot be judged properly.');
+      else {
+        out.oxy.push(`P/F ratio = ${n0(v.po2)} / ${rd(v.fio2, 2)} = ${n0(ox.pf)} mmHg${ox.pf <= 300 ? ` (band ${ox.pfBand})` : ''}.${ctx.fio2Estimated ? ' FiO₂ is an estimate, so this is approximate.' : ''}`);
+        if (ox.pf <= 300 && ox.aaState === 'normal') out.oxy.push('P/F ratio is lowered here by the high PaCO₂ and not by a gas-transfer problem: the A–a gradient is normal.');
+        else if (ox.pf <= 300) { cite('berlin2012', 'ards2024'); out.oxy.push(`This does not diagnose ARDS. That also needs onset within 1 week of an insult, bilateral opacities on imaging, oedema not fully explained by the heart or fluid overload, and suitable support (PEEP or CPAP ≥5 cmH₂O; or HFNC ≥30 L/min in the 2024 definition).${has(ctx.peep) ? ` PEEP here is ${rd(ctx.peep)} cmH₂O.` : ''}`); }
+      }
+      if (ox.aa !== null) {
+        cite('mellemgaard1966');
+        out.oxy.push(`Alveolar PO₂ = ${rd(v.fio2, 2)} × (${n0(ox.pb)} − 47) − ${rd(v.pco2)}/0.8 = ${n0(ox.pao2A)} mmHg; A–a gradient = ${n0(ox.aa)} mmHg.`);
+        out.oxy.push({ widened: `Widened for age (about ${n0(ox.aaExpected)} expected): V/Q mismatch, shunt or diffusion impairment.`, borderline: `Slightly above the expected ${n0(ox.aaExpected)} for age.`, normal: `Within the expected ${n0(ox.aaExpected)} for age: ${v.pco2 > 45 && v.po2 < 80 ? 'the low PaO₂ is explained by hypoventilation' : 'no major gas-transfer problem is evident'}.`, impossible: 'A clearly negative gradient is not physiological. Check FiO₂, pressure and the sample.', uninterpreted: v.fio2 > 0.22 ? 'The age rule applies only to room air; the gradient widens as FiO₂ rises, so P/F ratio is more useful here.' : 'Age is needed to judge this value.' }[ox.aaState]);
+      } else if (has(v.fio2)) out.oxy.push(`A–a gradient not calculated. ${ox.aaReason}`);
+      if (on('arrest') && v.po2 > 120) { cite('ercesicm2025'); out.oxy.push('After ROSC, ERC–ESICM 2025 advises titrating oxygen to SpO₂ 94–98%.'); }
+      if (ctx.support === 'ecmo') out.oxy.push('On ECMO, PaO₂ depends on the circuit, the sampling site and native cardiac output.');
+    }
+
+    /* ventilation */
+    out.vent = [];
+    if (!ve) out.vent.push(ctx.sample === 'venous' ? 'Venous PCO₂ cannot stand in for PaCO₂. It can help to screen, not to measure.' : 'PaCO₂ is not available.');
+    else {
+      const u = art ? 'PaCO₂' : 'PCO₂';
+      out.vent.push(`${u} ${rd(v.pco2)} mmHg: ${{ hypercapnia: ve.marked ? 'marked hypercapnia' : 'hypercapnia', hypocapnia: 'hypocapnia', normal: 'within range' }[ve.state]}${ve.relative ? ', but higher than this metabolic acidosis requires' : ''}.`);
+      if (ve.mv) out.vent.push(`Set or measured minute ventilation is about ${rd(ve.mv)} L/min (${n0(ctx.tv)} mL × ${n0(ctx.rr)}/min), before dead space.`);
+      else if (has(ctx.mv)) out.vent.push(`Minute ventilation is reported as ${rd(ctx.mv)} L/min.`);
+      if (ve.aoc) out.vent.push('The bicarbonate pattern raises the possibility of acute-on-chronic respiratory failure.');
+      if (ve.state === 'hypercapnia' && (on('copd') || ch('copd', 'ohs', 'nmd'))) { cite('bts2017'); out.vent.push('Risk of hypercapnic failure: BTS advises a target SpO₂ of 88–92%.'); }
+      if (ab && ab.primary === 'RAc' && v.ph <= 7.35 && (on('copd') || ch('copd')) && !vent && !on('stable')) { cite('ersats2017'); out.vent.push('ERS/ATS 2017 recommends bilevel NIV for acute or acute-on-chronic respiratory acidosis (pH ≤7.35) from a COPD exacerbation. Whether it suits this patient is a bedside decision.'); }
+      if (ctx.support === 'imv' && !ve.mv && !has(ctx.mv)) out.vent.push('Ventilator settings are not available, so PaCO₂ cannot be related to them.');
+    }
+
+    /* lactate */
+    out.lac = [];
+    if (!has(v.lactate)) out.lac.push('Lactate is not available.');
+    else {
+      cite('krautlactate2014');
+      out.lac.push(`Lactate ${rd(v.lactate)} mmol/L: ${v.lactate <= 2 ? 'not raised' : v.lactate < 4 ? 'raised' : 'markedly raised'}.`);
+      if (v.lactate > 2) {
+        const why = [[on('shock', 'arrest', 'sepsis'), 'reduced or uneven perfusion'], [fx('adrenaline'), 'adrenaline or β-agonist effect'], [fx('metformin'), 'metformin'], [ch('liver'), 'reduced hepatic clearance'], [fx('seizure'), 'recent seizure'], [on('dka'), 'DKA'], [fx('alcohol'), 'alcohol'], [fx('salicylate'), 'salicylate']].filter(x => x[0]).map(x => x[1]);
+        out.lac.push(why.length ? `Possible contributors from the history: ${why.join(', ')}.` : 'No contributor was identified from the history given. Consider perfusion, drugs, liver function, seizure and thiamine deficiency.');
+        out.lac.push('A raised lactate does not by itself prove tissue hypoxia or shock. Read it with capillary refill, blood pressure, urine output and mental state.');
+        if (on('sepsis', 'shock')) { cite('ssc2026'); out.lac.push('SSC 2026 suggests serial lactate when it is raised in sepsis, with capillary refill as an adjunct.'); }
+      } else if (on('shock', 'sepsis')) out.lac.push('A normal lactate does not exclude hypoperfusion.');
+    }
+    out.trend = [];
+    if (ctx.prev) {
+      out.trendRows = E.compare(ctx.prev, v); const g = k => out.trendRows.find(x => x.key === k);
+      const L = g('lactate'); if (L && L.prev > 0) out.trend.push(`Lactate has ${L.delta > 0.2 ? 'risen' : L.delta < -0.2 ? 'fallen' : 'not changed much'} from ${rd(L.prev)} to ${rd(L.now)} mmol/L (${L.delta > 0 ? '+' : ''}${n0((L.now - L.prev) / L.prev * 100)}%).`);
+      const p = g('pco2'), h = g('ph'); if (p && h && Math.abs(p.delta) >= 5) out.trend.push(`PaCO₂ has ${p.delta > 0 ? 'risen' : 'fallen'} by ${rd(Math.abs(p.delta))} mmHg and pH has ${h.delta > 0 ? 'risen' : h.delta < 0 ? 'fallen' : 'not changed'}${h.delta ? ' by ' + Math.abs(h.delta).toFixed(2) : ''}.`);
+      const f = g('pf'); if (f && Math.abs(f.delta) >= 20) out.trend.push(`P/F ratio has ${f.delta > 0 ? 'improved' : 'worsened'} from ${n0(f.prev)} to ${n0(f.now)}.`);
+      if (out.trendRows.length && !out.trend.length) out.trend.push('No large change from the previous gas.');
+    }
+
+    /* differential */
+    out.causes = !ab ? [] : ab.disorders.map(d => {
+      const list = CAUSES[d.code] || (d.code === 'MAc' ? CAUSES.HAGMA.concat(CAUSES.NAGMA) : []);
+      return { code: d.code, name: d.name, fits: list.filter(x => x[1](C)).map(x => `${x[0]} (${x[2]})`), consider: list.filter(x => !x[1](C)).map(x => x[0]) };
+    });
+
+    /* concerns */
+    const A = out.alerts = [], al = (level, title, why) => A.push({ level, title, why }), shocky = on('shock', 'sepsis', 'arrest');
+    if (ab) {
+      if (ctx.pregnant === 'yes' && v.pco2 >= 38 && v.ph <= 7.42) al('important', `PaCO₂ ${rd(v.pco2)} mmHg in pregnancy`, 'Higher than the usual 28–32. Look for hypoventilation, fatigue or sedation.');
+      if (v.ph < 7.2) al('immediate', `Severe acidaemia, pH ${v.ph.toFixed(2)}`, 'Below 7.20, circulation and drug response can deteriorate. The cause decides the treatment.');
+      else if (v.ph < 7.3) al('important', `Acidaemia, pH ${v.ph.toFixed(2)}`, 'Follow the direction of change with a repeat gas.');
+      if (v.ph > 7.6) al('immediate', `Severe alkalaemia, pH ${v.ph.toFixed(2)}`, 'Risk of arrhythmia, seizure, low ionised calcium and hypoventilation.');
+      else if (v.ph >= 7.55) al('important', `Alkalaemia, pH ${v.ph.toFixed(2)}`, 'Check potassium and ionised calcium.');
+      const rac = ab.disorders.find(d => d.code === 'RAc');
+      if (rac && ab.primary === 'RAc' && v.ph < 7.255 && v.pco2 > 50) al('immediate', `Hypercapnia with acidaemia, PaCO₂ ${rd(v.pco2)} mmHg`, 'Ventilation is failing now. Check airway, consciousness and respiratory effort.');
+      else if (ab.primary === 'RAc' && v.ph < 7.35) al('important', `Hypercapnia, PaCO₂ ${rd(v.pco2)} mmHg`, 'pH is below range, so part of this rise is recent.');
+      else if (v.pco2 >= 60 && ab.primary === 'RAc') al('note', `PaCO₂ ${rd(v.pco2)} mmHg with pH in range`, 'Fits long-standing retention. Not flagged as urgent on this value alone.');
+      if (rac && ab.primary === 'MAc') al(v.ph < 7.255 && rac.certainty === 'likely' ? 'immediate' : 'important', 'Ventilation is not matching the acid load', `PaCO₂ ${rd(v.pco2)} against an expected ${rng(ab.comp.expected[0])} mmHg. ${ctx.support === 'imv' ? 'Review ventilation in context.' : 'Look for fatigue, sedation or lung disease.'}`);
+      if (ab.mixed && ab.disorders.slice(1).some(d => d.certainty === 'likely')) al('important', ab.mixedLabel, ab.disorders.map(d => d.name).join(' + ') + '.');
+      if (ve && ve.aoc) al('important', 'Possible acute-on-chronic respiratory failure', 'HCO₃⁻ lies between the acute and chronic predictions. Look for an old gas.');
+      if (ab.disorders.some(d => d.code === 'HAGMA') && !(v.lactate > 4)) al('important', 'Raised anion gap needs a cause', has(v.lactate) ? `Lactate ${rd(v.lactate)} does not account for all of it. Check ketones, renal function and toxins.` : 'Lactate is not available. Check lactate, ketones, renal function and toxins.');
+    }
+    if (ox.available) {
+      if (v.po2 < 50) al('immediate', `Hypoxaemia, PaO₂ ${n0(v.po2)} mmHg`, 'On the steep part of the dissociation curve: a small further fall drops saturation quickly. Confirm the sample is arterial.');
+      else if (v.po2 < 60) al(on('copd') || ch('copd') ? 'important' : 'immediate', `Hypoxaemia, PaO₂ ${n0(v.po2)} mmHg`, on('copd') || ch('copd') ? 'Relate it to the patient’s usual level and target saturation.' : 'Below 60 mmHg meets the usual definition of respiratory failure.');
+      if (ox.pf !== null && ox.pf <= 100) al('immediate', `P/F ratio ${n0(ox.pf)}`, 'Severe impairment of oxygen transfer at this FiO₂.');
+      else if (ox.pf !== null && ox.pf <= 200) al('important', `P/F ratio ${n0(ox.pf)}`, 'Marked impairment of oxygen transfer.');
+      if (v.po2 > 150 && v.fio2 > 0.3) al(on('arrest') ? 'important' : 'note', `PaO₂ ${n0(v.po2)} mmHg is above need`, on('arrest') ? 'Avoid prolonged hyperoxaemia after ROSC.' : 'Review whether this FiO₂ is still needed.');
+    }
+    if (v.lactate >= 4) al(shocky || (has(v.ph) && v.ph < 7.3) ? 'immediate' : 'important', `Lactate ${rd(v.lactate)} mmol/L`, shocky ? 'With the reported instability, assess perfusion now and repeat.' : 'Find the cause and repeat.');
+    else if (v.lactate > 2) al('important', `Lactate ${rd(v.lactate)} mmol/L`, 'Raised. Interpret with perfusion and drugs.');
+    if (v.k >= 6.5) al('immediate', `Potassium ${rd(v.k)} mmol/L`, 'Risk of arrhythmia. Get an ECG and exclude haemolysis.'); else if (v.k >= 6) al('important', `Potassium ${rd(v.k)} mmol/L`, 'Check the ECG, haemolysis and trend.');
+    if (v.k < 2.5) al('immediate', `Potassium ${rd(v.k)} mmol/L`, 'Risk of arrhythmia and muscle weakness.'); else if (v.k < 3.1) al('important', `Potassium ${rd(v.k)} mmol/L`, 'Correcting pH shifts potassium further.');
+    if (v.k >= 3.1 && v.k < 6 && on('dka')) al('important', `Potassium ${rd(v.k)} mmol/L in suspected DKA`, 'Body stores are usually depleted and the level falls with insulin.');
+    if (v.na < 120 || v.na > 160) al('important', `Sodium ${n0(v.na)} mmol/L`, 'Symptoms and speed of onset decide urgency. Confirm on a laboratory sample.');
+    if (v.ica < 0.8) al('immediate', `Ionised calcium ${rd(v.ica, 2)} mmol/L`, 'Can impair contractility and clotting.'); else if (v.ica < 1) al('important', `Ionised calcium ${rd(v.ica, 2)} mmol/L`, 'Low. Alkalaemia and citrate lower it further.');
+    if (v.glucose < 3) al('immediate', `Glucose ${rd(v.glucose)} mmol/L (${n0(v.glucose * 18.016)} mg/dL)`, 'Hypoglycaemia. Confirm at the bedside.');
+    if (v.hb < 7) al('important', `Haemoglobin ${rd(v.hb)} g/dL`, 'Oxygen content is low even when PaO₂ is good.');
+    r.validation.issues.filter(i => i.level === 'warn').forEach(i => al(i.code === 'venous' ? 'important' : 'note', 'Check the data', i.text));
+    const ord = { immediate: 0, important: 1, note: 2 }; A.sort((a, b) => ord[a.level] - ord[b.level]);
+
+    /* missing information */
+    const M = out.missing = [], ms = (what, why) => M.push({ what, why });
+    if (!has(v.na) || !has(v.cl)) ms('Sodium and chloride', 'Without them the anion gap is unknown and a hidden metabolic acidosis cannot be excluded.');
+    if (!has(v.albumin)) ms('Albumin', 'Low albumin hides a raised anion gap.');
+    if (ag && !ag.local) ms('Your laboratory’s anion gap range', 'An assumed range was used.');
+    if (!has(v.lactate)) ms('Lactate', 'Needed to assess perfusion and explain an acidosis.');
+    if (art && !has(v.po2)) ms('PaO₂', 'Oxygenation cannot be assessed.');
+    if (!has(v.fio2)) ms('FiO₂ or oxygen delivery', 'PaO₂ has no meaning without it.');
+    if (art && has(v.po2) && has(v.fio2) && ox.aa === null && ctx.support !== 'ecmo') ms('Altitude or barometric pressure', 'Needed for the A–a gradient.');
+    if (!has(ctx.age)) ms('Age', 'Needed to judge PaO₂ and the A–a gradient.');
+    if (!hasContext) ms('Clinical condition', 'The cause of the pattern cannot be inferred from numbers alone.');
+    if (ab && ab.primary === 'RAc' && (ctx.chronicity || 'unknown') === 'unknown') ms('Baseline PaCO₂ or an old gas', 'Separates acute from acute-on-chronic.');
+    if (ctx.support === 'imv' && !(has(ctx.tv) && has(ctx.rr)) && !has(ctx.mv)) ms('Ventilator settings', 'PaCO₂ cannot be related to delivered ventilation.');
+    if (ctx.sample === 'unknown') ms('Sample type', 'Arterial rules cannot be applied until this is known.');
+    if (ab && ab.disorders.some(d => ['HAGMA', 'MAc'].includes(d.code))) ms('Ketones, creatinine and drug or toxin history', 'Needed to explain the acidosis if not already known.');
+    if (ab && ab.disorders.some(d => d.code === 'MAl')) ms('Urine chloride and volume status', 'Separates chloride-responsive from resistant alkalosis.');
+
+    /* cautions */
+    out.cautions = [];
+    if (ctx.sample === 'venous') { cite('byrne2014'); out.cautions.push('Venous sample: pH is usually about 0.03 lower than arterial. Venous PCO₂ is not interchangeable with PaCO₂, so compensation and mixed-disorder results are provisional.'); }
+    if (ctx.sample === 'capillary') out.cautions.push('Capillary sample: reliable only if well arterialised and perfused. PO₂ is not used.');
+    if (ctx.sample === 'unknown') out.cautions.push('The sample type is unknown. Oxygenation is withheld and respiratory conclusions are provisional.');
+    if (ctx.group === 'paed') out.cautions.push('Adult reference ranges and compensation rules are used. Infants and young children normally have lower HCO₃⁻ and PaCO₂; use paediatric ranges and senior advice.');
+    if (ctx.pregnant === 'yes') { cite('templeton1976'); out.cautions.push(`Normal PaCO₂ in pregnancy is about 28–32 mmHg and HCO₃⁻ 18–22. The compensation formulas assume 40 and 24, so use them with care. A mild respiratory alkalosis can be physiological.${v.pco2 >= 38 ? ' A PaCO₂ near 40 in pregnancy can mean ventilatory failure.' : ''}`); }
+    if (ctx.support === 'ecmo') out.cautions.push('On ECMO, sweep gas sets PaCO₂. Compensation rules describe the patient’s own lungs and kidneys and may mislead.');
+    if (ctx.hco3Source === 'app') out.cautions.push('HCO₃⁻ was calculated here from pH and PaCO₂ at your request. The internal consistency check therefore cannot detect an error in pH or PaCO₂.');
+    if (ctx.hco3Source === 'unknown' || !ctx.hco3Source) out.cautions.push('It is not known whether HCO₃⁻ was calculated by the analyser or measured in the laboratory.');
+    if (fx('bicarb')) out.cautions.push('Recent bicarbonate changes HCO₃⁻ and PaCO₂; the compensation rules may not apply.');
+
+    /* integrated paragraph */
+    const I = out.integrated = [];
+    if (!ab) I.push('There is no safe acid–base interpretation until the values are complete and consistent.');
+    else {
+      I.push(names.length ? `The gas shows ${out.headline.charAt(0).toLowerCase() + out.headline.slice(1)}, with ${ab.status === 'normal' ? 'pH within range' : ab.status} at pH ${v.ph.toFixed(2)}.` : `The gas shows ${ab.pregShift ? 'values that are normal outside pregnancy but unexpected in pregnancy' : ctx.pregnant === 'yes' ? 'values expected in pregnancy' : 'no acid–base disorder'} at pH ${v.ph.toFixed(2)}.`);
+      const fits = [...new Set(out.causes.flatMap(c => c.fits))];
+      if (names.length) I.push(!hasContext ? 'No clinical condition was given, so the cause cannot be suggested from this gas.' : fits.length ? `From the history given, explanations to consider are: ${fits.join('; ')}.` : 'None of the reported conditions directly explains this pattern. Revisit the history, drugs and fluids.');
+      if (ox.available && v.po2 < 80 && ve) I.push(ox.aaState === 'widened' ? 'Hypoxaemia with a widened A–a gradient points to a lung or pulmonary vascular problem.' : ox.aaState === 'normal' && v.pco2 > 45 ? 'Hypoxaemia is explained by hypoventilation, since the A–a gradient is normal.' : ox.pf !== null && ox.pf <= 300 ? 'The low P/F ratio shows impaired gas transfer; examination and imaging are needed to find the cause.' : 'PaO₂ is mildly reduced or cannot be judged without more information.');
+      else if (ox.available && ox.pf !== null && ox.pf <= 300) I.push('PaO₂ is acceptable only because of added oxygen; the P/F ratio shows impaired transfer.');
+      if (ab.disorders.some(d => ['HAGMA', 'NAGMA', 'MAc'].includes(d.code)) && v.ph <= 7.2 && (on('sepsis', 'shock') || on('renal'))) { cite('ssc2026', 'bicaricu2'); I.push('Bicarbonate is debated here: see the References section on where guidelines and trials differ. This app does not recommend it either way.'); }
+      I.push('The gas describes a pattern, not a diagnosis. Confirm it against the patient.');
+    }
+
+    /* teaching */
+    const key = !ab || !ab.disorders.length ? 'normal' : ab.primary === 'MAc' ? (['HAGMA', 'NAGMA'].includes(ab.disorders[0].code) ? ab.disorders[0].code : 'MAc') : ab.primary || 'HAGMA';
+    const t = out.teach = TEACH[key]; cite(...t.refs);
+    const c = ab && ab.comp;
+    out.clues = [
+      ['The first look', 'What should you notice immediately?', !ab ? 'The values do not support interpretation yet.' : [out.status + '.', A.find(x => x.level === 'immediate' && !/pH/.test(x.title)) ? `Act on this first: ${A.find(x => x.level === 'immediate' && !/pH/.test(x.title)).title}.` : A.some(x => x.level === 'immediate') ? 'The pH itself is the urgent finding.' : 'No immediately dangerous value stands out.', ox.available ? out.oxy[0] : ''].filter(Boolean).join(' ')],
+      ['The pattern', 'What does the relationship between pH, PaCO₂ and HCO₃⁻ show?', out.primary],
+      ['The compensation', 'What would the expected response be?', !c ? 'No primary process was identified, so there is nothing to compensate for.' : `${c.rule}. ${c.expected.map(x => `${x.label}: ${rng(x)} ${c.unit}`).join('; ')}. Measured: ${rd(c.actual)}. ${c.verdict}.`],
+      ['The hidden disorder', 'Could there be a mixed disturbance?', ab ? [out.mixed.join(' '), ag ? `Anion gap ${rd(ag.used)}${ag.corrected !== null ? ' (albumin-corrected)' : ''}.` : 'The anion gap is not available, so a hidden metabolic acidosis is not excluded.'].join(' ') : 'Cannot be assessed.'],
+      ['Clinical correlation', 'Which conditions in this patient can explain it?', !names.length ? 'No disorder to explain. Relate the gas to the reason it was taken.' : out.causes.map(x => `${x.name}: ${x.fits.length ? x.fits.join('; ') : 'nothing in the history given; consider ' + x.consider.slice(0, 3).join(', ').toLowerCase()}`).join('. ') + '.'],
+      ['Examiner’s question', t.q[0], t.q[1]]
+    ];
+    out.questions = ab ? questions(r, ctx, out) : [];
+    out.unlikely = ab ? unlikely(r, out) : [];
+    out.refs = [...out.refs];
+    return out;
+  }
+
+  function unlikely(r) {
+    const { ab, values: v, ag } = r, p = ab.primary, u = [];
+    if (p === 'MAc' && !ab.coPrimary) u.push(`Primary respiratory acidosis: PaCO₂ would be above 45, and it is ${rd(v.pco2)}.`);
+    if (p === 'MAl' && !ab.coPrimary) u.push(`Primary respiratory alkalosis: HCO₃⁻ would be normal or low, and it is ${rd(v.hco3)}.`);
+    if (p === 'RAc') u.push(`Primary metabolic acidosis: HCO₃⁻ would be low, and it is ${rd(v.hco3)}.`);
+    if (p === 'RAl') u.push(`Primary metabolic alkalosis: HCO₃⁻ would be high, and it is ${rd(v.hco3)}.`);
+    if (ab.comp && ab.comp.appropriate && p[0] === 'M') u.push(`A second respiratory disorder: PaCO₂ is within the predicted ${rng(ab.comp.expected[0])} mmHg.`);
+    if (ag && ag.state === 'normal') u.push(`A high anion gap acidosis: the gap is ${rd(ag.used)} mmol/L.`);
+    if (ag && ag.delta && ag.delta.reading === 'pure') u.push(`An added metabolic alkalosis or normal-gap acidosis: the delta ratio is ${rd(ag.delta.ratio, 2)}, though the ratio is imprecise.`);
+    if (!p && !ab.hidden) u.push('Any single disorder: all three values are in range.');
+    return u;
+  }
+
+  /* Teaching-mode questions. The correct option comes from the engine, never from a language model. */
+  function questions(r, ctx, out) {
+    const { ab, ag, oxygen: ox, values: v } = r, Q = [], c = ab.comp;
+    const q = (ask, opts, a, clues, explain) => Q.push({ ask, opts, a, clues, explain });
+    q('Is the patient acidaemic or alkalaemic?', ['Acidaemic', 'Alkalaemic', 'pH is within range'], { acidaemia: 0, alkalaemia: 1, normal: 2 }[ab.status], [`Look only at the pH: ${v.ph.toFixed(2)}.`, `The reference range used is ${ab.ref.ph[0].toFixed(2)}–${ab.ref.ph[1].toFixed(2)}.`, 'A pH within range can still sit on one side of 7.40. That side matters later.'], `${out.status}.${ab.status === 'normal' ? ' That does not exclude a disorder.' : ''}`);
+    const lo = ab.states.pco2, hh = ab.states.hco3, acidC = lo === 'high', alkC = lo === 'low', acidH = hh === 'low', alkH = hh === 'high';
+    const offset = ab.status === 'normal' && ((acidC && alkH) || (alkC && acidH));
+    const a2 = ab.coPrimary ? 2 : offset ? 3 : !ab.primary || ab.borderline ? 4 : ab.primary[0] === 'R' ? 0 : 1;
+    q('Which value explains the direction of the pH?', ['PaCO₂', 'HCO₃⁻', 'Both push pH the same way', 'Both are abnormal and offset each other', 'Neither clearly'], a2, ['CO₂ is an acid. HCO₃⁻ is a base.', `PaCO₂ is ${lo} and HCO₃⁻ is ${hh}.`, 'Ask of each value: if this were the only change, which way would pH move?'], ab.why);
+    const a3 = ab.coPrimary ? 2 : !ab.primary ? 3 : ab.primary[0] === 'M' ? 0 : 1;
+    q('Is the leading problem metabolic or respiratory?', ['Metabolic', 'Respiratory', 'Both are primary', 'No leading problem on these three values'], a3, ['Match the pH direction to the value that can cause it.', 'The other value is then either compensation or a second problem.', ab.status === 'normal' ? 'With pH in range, use the side of 7.40 and the anion gap.' : 'Compensation never overshoots: it cannot drag pH past normal.'], ab.primary ? `${E.NAMES[ab.primary]}${ab.coPrimary ? ' and ' + E.NAMES[ab.coPrimary].toLowerCase() : ''}.` : 'pH, PaCO₂ and HCO₃⁻ do not show one.');
+    if (c) {
+      const met = ab.primary[0] === 'M', b = c.expected[0], m = Math.round(b.mid), st = met ? 9 : 5;
+      const vals = [...new Set([m, m + st, Math.max(m - st, 6), met && Math.abs(40 - m) > 4 ? 40 : m + 2 * st])].sort((x, y) => x - y).slice(0, 4);
+      if (!vals.includes(m)) vals[0] = m;
+      q(met ? 'What PaCO₂ should this patient have if compensation is normal?' : 'If this change were acute, what HCO₃⁻ would you expect?', vals.map(x => `About ${x} ${c.unit}`), vals.indexOf(m), [met ? 'The lungs respond to a metabolic problem within hours.' : 'In the first hours only buffering changes HCO₃⁻, so the shift is small.', c.rule + '.', met ? `Put HCO₃⁻ ${rd(v.hco3)} into the formula.` : `PaCO₂ differs from 40 by ${rd(Math.abs(v.pco2 - 40))} mmHg.`], c.expected.map(x => `${x.label}: ${rng(x)} ${c.unit}`).join('. ') + '.');
+      if (met) q('Is the compensation appropriate?', ['Yes', 'No: PaCO₂ is higher than expected', 'No: PaCO₂ is lower than expected'], c.appropriate ? 0 : c.difference > 0 ? 1 : 2, [`Measured PaCO₂ is ${rd(v.pco2)} mmHg.`, `Compare it with ${rng(b)}, not with 35–45.`, 'A value inside the reference range can still be wrong for this bicarbonate.'], out.comp.join(' '));
+      else q('Which response does the measured HCO₃⁻ fit?', ['Acute', 'Chronic', 'Between acute and chronic', 'Outside both: a metabolic disorder is present', 'Acute and chronic overlap here'], { acute: 0, chronic: 1, intermediate: 2, below: 3, above: 3, either: 4 }[c.phase], [`Measured HCO₃⁻ is ${rd(v.hco3)} mmol/L.`, c.expected.map(x => `${x.label}: ${rng(x)}`).join('; ') + '.', 'Between the bands, use the history: old gases, clinic letters, morning headache, polycythaemia.'], out.comp.join(' '));
+    }
+    const pool = ['No second disorder detected', 'Mixed metabolic and respiratory acidosis', 'Mixed high and normal anion gap metabolic acidosis', 'Metabolic acidosis with metabolic alkalosis', 'Triple acid–base disorder', 'Mixed metabolic and respiratory alkalosis'];
+    const ops = [...new Set([pool[0], ab.mixedLabel, ...pool.slice(1)])].slice(0, 4).sort((x, y) => x === pool[0] ? -1 : y === pool[0] ? 1 : x.localeCompare(y));
+    q('Is there a second disorder?', ops, ops.indexOf(ab.mixedLabel), ['Use two checks: compensation, and the anion gap.', ag ? `The anion gap is ${rd(ag.measured)}${ag.corrected !== null ? `, or ${rd(ag.corrected)} after albumin correction` : ''}.` : 'The anion gap cannot be calculated from the values given.', ag && ag.delta && ag.delta.ratio ? `The delta ratio is ${rd(ag.delta.ratio, 2)}.` : 'If compensation fits and the gap is not raised, a second disorder is unlikely.'], out.mixed.join(' '));
+    const oo = ['Adequate for this FiO₂', 'Low PaO₂ with a lung (gas-transfer) problem', 'Low PaO₂ explained by hypoventilation', 'PaO₂ acceptable only because of added oxygen', 'Cannot be fully assessed'];
+    const oa = !ox.available || ox.pf === null ? 4 : v.po2 < 80 ? (ox.aaState === 'normal' && v.pco2 > 45 ? 2 : ox.aaState === 'widened' || ox.pf <= 300 ? 1 : ox.aaState === 'normal' || ox.aaState === 'borderline' ? 0 : 4) : ox.pf <= 300 ? 3 : 0;
+    q('What does the oxygenation show?', oo, oa, ['Never read PaO₂ without FiO₂.', ox.pf ? `The P/F ratio is ${n0(ox.pf)}.` : 'The P/F ratio is not available.', ox.aa !== null && ox.aa !== undefined ? `The A–a gradient is ${n0(ox.aa)} mmHg.` : 'Is there enough information to calculate the A–a gradient?'], out.oxy.join(' '));
+    q('What is the likely clinical explanation?', null, null, ['Start with the setting and the reported condition.', 'Which drugs, fluids or losses could move the primary value?', 'Does one cause explain everything, or do you need two?'], out.integrated.join(' '));
+    return Q;
+  }
+
+  /* One report model feeds the screen, the clipboard and the PDF. kind: calc | interp | info */
+  function report(r, ctx, R, refs, printed) {
+    const v = r.values, L = (o, k) => (k || []).map(x => OPT[o][x] || x).join(', ') || 'Not given', one = (o, k) => OPT[o][k] || 'Not given';
+    const S = [], add = (title, kind, lines) => S.push({ title, kind, lines: lines.filter(Boolean) });
+    add('Patient and clinical context', 'info', [
+      `Setting: ${one('setting', ctx.setting)}`, `Patient: ${one('group', ctx.group)}${has(ctx.age) ? `, ${rd(ctx.age)} years` : ', age not given'}${ctx.sex && ctx.sex !== 'unknown' ? `, ${ctx.sex}` : ''}${ctx.pregnant === 'yes' ? ', pregnant' : ''}`,
+      `Condition: ${L('conditions', ctx.conditions)}`, `Chronic conditions: ${L('chronic', ctx.chronic)}`, `Onset: ${one('chronicity', ctx.chronicity)}`,
+      `Respiratory support: ${one('support', ctx.support)}${has(ctx.flow) ? `, ${rd(ctx.flow)} L/min` : ''}`,
+      ctx.support === 'imv' || ctx.support === 'niv' ? `Ventilator: ${[ctx.mode, has(ctx.tv) && `VT ${n0(ctx.tv)} mL`, has(ctx.rr) && `RR ${n0(ctx.rr)}/min`, has(ctx.peep) && `PEEP ${rd(ctx.peep)} cmH₂O`, has(ctx.ppeak) && `Ppeak ${n0(ctx.ppeak)} cmH₂O`, has(ctx.mv) && `MV ${rd(ctx.mv)} L/min`].filter(Boolean).join(', ') || 'not given'}` : '',
+      `Drugs, fluids and losses: ${L('factors', ctx.factors)}`, ...[['symptoms', 'Symptoms and examination'], ['haemo', 'Haemodynamics'], ['fluid', 'Fluid status and urine output'], ['meds', 'Medications and infusions'], ['labs', 'Other results']].map(([k, n]) => ctx[k] ? `${n}: ${ctx[k]}` : '')]);
+    add('Verified ABG values', 'info', [`Sample: ${{ arterial: 'arterial', venous: 'venous', capillary: 'capillary' }[ctx.sample] || 'type unknown'}. Values confirmed by the user before interpretation.`, printed, r.validation.hh ? `Consistency: calculated pH ${r.validation.hh.expectedPh.toFixed(2)} against printed ${v.ph.toFixed(2)} (${r.validation.hh.status}).` : 'Consistency: could not be checked.', ...r.validation.issues.map(i => 'Data note: ' + i.text)]);
+    add('Acid–base status', 'calc', [R.status || 'Withheld']);
+    add('Primary disorder', 'interp', [R.headline + '.', R.primary]);
+    add('Compensation analysis', 'calc', r.ab && r.ab.comp ? [r.ab.comp.rule + '.', ...r.ab.comp.expected.map(x => `${x.label}: ${r.ab.comp.variable} ${rng(x)} ${r.ab.comp.unit}`), `Measured: ${rd(r.ab.comp.actual)} ${r.ab.comp.unit}. Difference from ${r.ab.comp.unit === 'mmHg' ? 'the mid-point' : ctx.chronicity === 'chronic' ? 'the chronic mid-point' : 'the acute mid-point'}: ${r.ab.comp.difference > 0 ? '+' : ''}${rd(r.ab.comp.difference)}`, ...R.comp] : ['Not applicable.']);
+    add('Mixed disorder assessment', 'interp', R.mixed.length ? R.mixed : ['Withheld.']);
+    add('Anion gap and delta analysis', 'calc', R.ag); add('Oxygenation assessment', 'calc', R.oxy); add('Ventilation assessment', 'interp', R.vent);
+    add('Lactate and perfusion', 'interp', [...R.lac, ...R.trend]);
+    add('Integrated clinical interpretation', 'interp', [R.integrated.join(' '), ...R.cautions.map(x => 'Caution: ' + x)]);
+    add('Important clinical concerns', 'interp', R.alerts.length ? R.alerts.map(a => `${{ immediate: 'Immediate concern', important: 'Important finding', note: 'Note' }[a.level]}: ${a.title}. ${a.why}`) : ['No immediate concern was identified from these values. This does not exclude serious illness.']);
+    add('Missing information', 'info', R.missing.length ? R.missing.map(m => `${m.what}: ${m.why}`) : ['None identified.']);
+    add('Resident teaching clues', 'info', [...R.clues.slice(0, 5).map((c, i) => `Clue ${i + 1}, ${c[0].toLowerCase()}: ${c[2]}`), `Viva question: ${R.teach.q[0]} Answer: ${R.teach.q[1]}`, `Clinical pearl: ${R.teach.pearl}`, `Take-home message: ${R.teach.home}`]);
+    add('References', 'info', R.refs.map(id => refs[id]).filter(Boolean).map(x => `${x.by}. ${x.title}. ${x.src}, ${x.year}. doi:${x.doi}`));
+    return S;
+  }
+  return { OPT, options, reason, report };
+});
+
+</script><script>
+/* Practice cases. Every pH here is recomputed from PaCO2 and HCO3 by the automated tests (tolerance 0.01).
+ * Units: mmHg, mmol/L, albumin and Hb g/dL, glucose mmol/L, FiO2 fraction. Patients are invented. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.ABGCases = make(); })(typeof self !== 'undefined' ? self : this, function () {
+  const c = (id, topic, title, level, story, v, ctx, expect, answer, points, refs) => ({ id, topic, title, level, story, v, ctx: Object.assign({ sample: 'arterial', group: 'adult', pbMode: 'sea', conditions: [], chronic: [], factors: [] }, ctx), expect, answer, points, refs });
+  return [
+    c('laparotomy', 'Perioperative anaesthesia', 'Five litres in, four hours into a laparotomy', 'Resident',
+      'A 58-year-old man is having an open bowel resection under general anaesthesia. He has received 5 L of 0.9% saline. He is haemodynamically steady, with urine output of 0.8 mL/kg/h. End-tidal CO₂ reads 33 mmHg.',
+      { ph: 7.27, pco2: 38, hco3: 17, po2: 165, so2: 99, lactate: 1.6, na: 141, k: 4.4, cl: 114, albumin: 3.4, hb: 10.4, fio2: 0.4, glucose: 7.8 },
+      { setting: 'ot', age: 58, sex: 'male', conditions: ['postop'], support: 'imv', mode: 'Volume control', tv: 460, rr: 12, peep: 5, factors: ['saline'] },
+      ['NAGMA', 'RAc'], 'Normal anion gap (hyperchloraemic) metabolic acidosis, with PaCO₂ above the level expected for this bicarbonate because the ventilator, not the patient, sets ventilation.',
+      ['A PaCO₂ of 38 looks normal, but Winter’s formula predicts about 34. In a paralysed patient the missing compensation is a ventilator setting, not a lung disease.', 'Lactate 1.6 and a corrected anion gap of about 11.5 make hypoperfusion an unlikely cause.', 'End-tidal CO₂ was 5 mmHg below PaCO₂. A gas calibrates the capnograph.'], ['berend2014', 'albert1967', 'figge1998']),
+    c('septic-shock', 'Septic shock', 'Hypotension after two days of fever', 'Resident',
+      'A 66-year-old woman with pyelonephritis has a mean arterial pressure of 54 mmHg after initial fluids. She is on noradrenaline. Capillary refill is 5 seconds. She breathes at 30/min on a face mask.',
+      { ph: 7.29, pco2: 26, hco3: 12, po2: 88, so2: 96, lactate: 8.0, na: 138, k: 4.9, cl: 102, albumin: 2.0, hb: 9.8, fio2: 0.4, glucose: 9.9 },
+      { setting: 'icu', age: 66, sex: 'female', conditions: ['sepsis', 'shock'], support: 'mask', factors: ['vasopressor'] },
+      ['HAGMA'], 'High anion gap metabolic acidosis with appropriate respiratory compensation.',
+      ['The measured gap is 24. With albumin 2.0 g/dL the corrected gap is 29: hypoalbuminaemia was hiding part of the acid load.', 'PaCO₂ 26 matches Winter’s prediction. The fast breathing is compensation, not a second disorder, and it can fail as she tires.', 'Lactate is one part of the picture. Read it with capillary refill, pressure and trend.'], ['figge1998', 'krautlactate2014', 'ssc2026']),
+    c('dka', 'DKA', 'Vomiting, thirst and deep breathing', 'Beginner',
+      'A 22-year-old woman with type 1 diabetes stopped insulin three days ago. She is drowsy, dry and breathing deeply at 32/min. Capillary ketones are 6.1 mmol/L.',
+      { ph: 7.17, pco2: 17, hco3: 6, po2: 112, so2: 98, lactate: 2.1, na: 132, k: 5.4, cl: 98, albumin: 4.2, hb: 14.6, fio2: 0.21, glucose: 27 },
+      { setting: 'ed', age: 22, sex: 'female', conditions: ['dka'], chronic: ['diabetes'], support: 'room' },
+      ['HAGMA'], 'High anion gap metabolic acidosis (ketoacidosis) with maximal, appropriate respiratory compensation.',
+      ['PaCO₂ 17 is exactly what Winter’s formula predicts. She has little reserve left: sedation or a poorly set ventilator can drop pH quickly.', 'Potassium 5.4 is not reassurance. Total body potassium is depleted and the level falls when insulin starts.', 'During recovery, saline and lost ketoanions often turn this into a normal anion gap acidosis.'], ['umpierrez2024', 'albert1967', 'rastegar2007']),
+    c('copd', 'COPD exacerbation', 'Drowsy on oxygen', 'Resident',
+      'A 70-year-old man with severe COPD has had three days of purulent sputum. He was given high-flow oxygen in the ambulance and is now drowsy on a Venturi mask at 28%. Respiratory rate is 26/min.',
+      { ph: 7.25, pco2: 80, hco3: 34, po2: 56, so2: 84, lactate: 1.3, na: 139, k: 4.6, cl: 95, albumin: 3.8, hb: 16.2, fio2: 0.28 },
+      { setting: 'ed', age: 70, sex: 'male', conditions: ['copd', 'distress'], chronic: ['copd'], chronicity: 'chronic', support: 'supp' },
+      ['RAc'], 'Acute-on-chronic respiratory acidosis.',
+      ['HCO₃⁻ 34 is too high for an acute rise (about 28) and too low for a fully chronic one (about 39). It sits between them.', 'The two rules together suggest a usual PaCO₂ near 62 mmHg. pH, not PaCO₂, tells you how acute this is.', 'BTS advises a target saturation of 88–92% pending gases in patients at risk of hypercapnic failure.'], ['schwartz1965', 'bts2017', 'ersats2017']),
+    c('pneumonia', 'Acute respiratory failure', 'Breathless with a clear pH problem', 'Beginner',
+      'A 45-year-old man has two days of fever and right-sided chest pain. He breathes at 34/min on room air and speaks in short phrases.',
+      { ph: 7.50, pco2: 29, hco3: 22, po2: 52, so2: 88, lactate: 1.9, na: 137, k: 3.8, cl: 104, albumin: 3.9, hb: 13.8, fio2: 0.21 },
+      { setting: 'ed', age: 45, sex: 'male', conditions: ['distress'], support: 'room', chronicity: 'acute' },
+      ['RAl'], 'Acute respiratory alkalosis with hypoxaemic (type 1) respiratory failure and a widened A–a gradient.',
+      ['A low PaCO₂ with PaO₂ 52 means the lung is failing to oxygenate while the respiratory muscles work hard.', 'The A–a gradient is about 61 mmHg against about 15 expected for age: this is a lung problem, not hypoventilation.', 'A PaCO₂ that drifts back to “normal” in this patient is a warning of fatigue, not recovery.'], ['arbus1969', 'mellemgaard1966', 'berend2014']),
+    c('renal', 'Renal failure', 'Missed dialysis', 'Advanced',
+      'A 54-year-old man on haemodialysis has missed two sessions. He is weak, with peaked T waves on ECG. He has also had diarrhoea for four days.',
+      { ph: 7.26, pco2: 23, hco3: 10, po2: 94, so2: 97, lactate: 1.2, na: 136, k: 6.8, cl: 108, albumin: 3.5, hb: 8.6, fio2: 0.21, ica: 1.02 },
+      { setting: 'ed', age: 54, sex: 'male', conditions: ['renal'], chronic: ['ckd'], support: 'room', factors: ['diarrhoea'] },
+      ['HAGMA', 'NAGMA'], 'Mixed high and normal anion gap metabolic acidosis with appropriate respiratory compensation.',
+      ['The gap has risen by about 7 but HCO₃⁻ has fallen by 14. Half the fall is unexplained by unmeasured anions: a delta ratio near 0.5.', 'Uraemia gives the high-gap part. Diarrhoea, and tubular dysfunction, give the normal-gap part.', 'The most dangerous number is potassium, not pH.'], ['rastegar2007', 'kraut2007', 'kdigo2024']),
+    c('post-rosc', 'Post-cardiac arrest', 'Twenty minutes after ROSC', 'Resident',
+      'A 61-year-old man had an out-of-hospital VF arrest with 24 minutes to return of spontaneous circulation. He is intubated on FiO₂ 1.0. Blood pressure is 88/50 mmHg on adrenaline.',
+      { ph: 7.05, pco2: 52, hco3: 14, po2: 310, so2: 100, lactate: 9.5, na: 140, k: 5.2, cl: 102, albumin: 3.6, hb: 13.2, fio2: 1.0, glucose: 14.5, temp: 35.6 },
+      { setting: 'icu', age: 61, sex: 'male', conditions: ['arrest', 'shock'], support: 'imv', mode: 'Volume control', tv: 420, rr: 12, peep: 5, factors: ['adrenaline'] },
+      ['HAGMA', 'RAc'], 'Mixed high anion gap metabolic (lactic) acidosis and respiratory acidosis.',
+      ['Winter’s formula expects PaCO₂ near 29. At 52, ventilation is adding to the acidaemia instead of offsetting it.', 'PaO₂ 310 mmHg is far above need. ERC–ESICM 2025 guidance is to titrate oxygen to SpO₂ 94–98% and to aim for normocapnia.', 'Adrenaline can raise lactate without ongoing hypoxia, so follow the trend.'], ['ercesicm2025', 'krautlactate2014', 'albert1967']),
+    c('opioid', 'Postoperative respiratory depression', 'Quiet in recovery', 'Beginner',
+      'A 49-year-old woman is slow to wake after a hysterectomy. She received 12 mg of morphine. Respiratory rate is 7/min and pupils are small. The oxygen mask fell off some time ago.',
+      { ph: 7.21, pco2: 70, hco3: 27, po2: 54, so2: 81, lactate: 0.9, na: 139, k: 4.2, cl: 103, albumin: 3.9, hb: 11.8, fio2: 0.21 },
+      { setting: 'pacu', age: 49, sex: 'female', conditions: ['postop', 'neuro'], support: 'room', chronicity: 'acute', factors: ['opioid'] },
+      ['RAc'], 'Acute respiratory acidosis from hypoventilation, with a normal A–a gradient.',
+      ['HCO₃⁻ 27 is the 3 mmol/L rise expected from an acute 30 mmHg rise in PaCO₂. The kidney has not had time to act.', 'The A–a gradient is about 8 mmHg. The lungs are fine; alveolar oxygen has been displaced by CO₂.', 'On supplemental oxygen her saturation could look normal while PaCO₂ climbed. Oximetry is not a ventilation monitor.'], ['brackett1965', 'mellemgaard1966', 'berend2014']),
+    c('salicylate', 'Salicylate toxicity', 'Tinnitus and a nearly normal pH', 'Advanced',
+      'A 19-year-old man took an unknown number of tablets eight hours ago. He is agitated, sweating, breathing at 36/min and says his ears are ringing.',
+      { ph: 7.47, pco2: 20, hco3: 14, po2: 108, so2: 98, lactate: 3.0, na: 140, k: 3.4, cl: 102, albumin: 4.1, hb: 14.9, fio2: 0.21, glucose: 4.6 },
+      { setting: 'ed', age: 19, sex: 'male', conditions: ['other'], support: 'room', chronicity: 'acute', factors: ['salicylate'] },
+      ['RAl', 'HAGMA'], 'Mixed respiratory alkalosis and high anion gap metabolic acidosis.',
+      ['An acute fall in PaCO₂ to 20 lowers HCO₃⁻ to about 20, not 14. The extra fall and the anion gap of 24 reveal the metabolic acidosis.', 'A near-normal pH is not safety. Falling pH drives salicylate into the brain.', 'Take care around intubation: losing his own hyperventilation can cause sudden deterioration.'], ['palmer2020', 'arbus1969', 'kraut2007']),
+    c('posthypercapnia', 'Mechanical ventilation', 'Normal CO₂, high pH', 'Advanced',
+      'A 68-year-old woman with COPD, whose usual PaCO₂ is about 65 mmHg, was intubated last night. The ventilator was set to reach a normal PaCO₂. She is also on furosemide. This morning she is twitchy and will not trigger the ventilator.',
+      { ph: 7.58, pco2: 40, hco3: 36, po2: 78, so2: 96, lactate: 1.1, na: 140, k: 3.0, cl: 92, albumin: 3.3, hb: 13.9, fio2: 0.35, ica: 1.0 },
+      { setting: 'icu', age: 68, sex: 'female', conditions: ['copd'], chronic: ['copd'], chronicity: 'chronic', support: 'imv', mode: 'Pressure control', tv: 510, rr: 18, peep: 5, factors: ['diuretic'] },
+      ['MAl', 'RAl'], 'Post-hypercapnic metabolic alkalosis, with PaCO₂ below the level expected for this bicarbonate.',
+      ['“Normal” PaCO₂ was the wrong target. Her retained bicarbonate is now unopposed.', 'Compensation for HCO₃⁻ 36 would put PaCO₂ near 48. At 40 she is over-ventilated for her chemistry.', 'Severe alkalaemia lowers ionised calcium and potassium, and suppresses the drive to breathe.'], ['javaheri1982', 'adrogue2010', 'berend2014']),
+    c('vomiting', 'Perioperative anaesthesia', 'Gastric outlet obstruction before surgery', 'Beginner',
+      'A 52-year-old man with gastric outlet obstruction has vomited for a week and is listed for surgery. He is dry, with a pulse of 108/min.',
+      { ph: 7.50, pco2: 50, hco3: 38, po2: 78, so2: 96, lactate: 1.5, na: 136, k: 2.7, cl: 88, albumin: 3.9, hb: 16.0, fio2: 0.21 },
+      { setting: 'ot', age: 52, sex: 'male', conditions: ['stable'], support: 'room', factors: ['vomiting'] },
+      ['MAl'], 'Metabolic alkalosis with appropriate respiratory compensation.',
+      ['PaCO₂ 50 is compensation, not respiratory failure: the formula predicts 50.', 'Low chloride and low potassium keep the alkalosis going even after vomiting stops.', 'Hyperventilation under anaesthesia would add a respiratory alkalosis to an already high pH.'], ['javaheri1982', 'seifter2014', 'berend2014']),
+    c('triple', 'Septic shock', 'Alcohol, vomiting and fever', 'Advanced',
+      'A 44-year-old man with alcohol dependence has vomited for five days and has eaten nothing. He is febrile and breathing at 30/min. Blood pressure is 96/58 mmHg.',
+      { ph: 7.45, pco2: 25, hco3: 17, po2: 84, so2: 96, lactate: 4.6, na: 142, k: 3.0, cl: 92, albumin: 4.0, hb: 12.1, fio2: 0.21, glucose: 4.1 },
+      { setting: 'ed', age: 44, sex: 'male', conditions: ['sepsis'], chronic: ['liver'], support: 'room', factors: ['vomiting', 'alcohol'] },
+      ['HAGMA', 'MAl', 'RAl'], 'Triple disorder: high anion gap metabolic acidosis, metabolic alkalosis and respiratory alkalosis.',
+      ['pH 7.45 is within range, and all three processes are serious. A normal pH does not mean a normal gas.', 'The gap is up by 21 but HCO₃⁻ is down by only 7: something has been adding bicarbonate (vomiting).', 'PaCO₂ 25 is well below Winter’s prediction of about 34, so a respiratory alkalosis (sepsis, liver disease, withdrawal) is also present.'], ['berend2014', 'rastegar2007', 'kraut2007']),
+    c('stable-copd', 'COPD exacerbation', 'An alarming PaCO₂ in a comfortable patient', 'Resident',
+      'A 64-year-old woman with COPD attends a routine pre-assessment clinic. She is comfortable, alert and walks into the room. A gas is taken on room air.',
+      { ph: 7.35, pco2: 60, hco3: 32, po2: 62, so2: 90, lactate: 0.8, na: 140, k: 4.1, cl: 98, albumin: 4.0, hb: 15.6, fio2: 0.21 },
+      { setting: 'ward', age: 64, sex: 'female', conditions: ['stable', 'copd'], chronic: ['copd'], chronicity: 'chronic', support: 'room' },
+      ['RAc'], 'Compensated chronic respiratory acidosis.',
+      ['PaCO₂ 60 looks alarming, but HCO₃⁻ 32 is the full renal response and pH is within range.', 'This is her baseline. Record it: it tells the next team what “normal” means for her.', 'Compensation does not make a second disorder.'], ['schwartz1965', 'bts2017', 'adrogue2010'])
+  ];
+});
+
+</script><script>
+/* Diagnosis rules. Fixed and ordered: the same entries always give the same answer. No language model.
+ * need: every line must be true. sup: supporting findings with weights. formal: published criteria, all met.
+ * Rank: formal criteria met, then score 2 or more ("best fit"), then score 1 ("possible"), then list order. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'), require('./reasoning.js')); else root.ABGDx = make(root.ABGEngine, root.ABGReason); })(typeof self !== 'undefined' ? self : this, function (E, Z) {
+  'use strict';
+  const { has, rd } = E;
+  const TICKS = {
+    'Background': { diabetes: 'Diabetes', copd: 'COPD', ohs: 'Obesity hypoventilation / OSA', nmd: 'Neuromuscular disease', ckd: 'Chronic kidney disease', liver: 'Liver disease', pregnant: 'Pregnant' },
+    'Now': { infection: 'Suspected infection', hypotension: 'Hypotension or poor perfusion', vasopressor: 'Vasopressor needed for MAP ≥65 after fluids', arrest: 'Cardiac arrest / post-ROSC', drowsy: 'Drowsy or slow breathing', distress: 'Breathless', wheeze: 'Acute asthma / severe wheeze', pe: 'Sudden breathlessness with clot risk', oliguria: 'Oliguria / acute kidney injury', cns: 'Acute brain injury or stroke', seizure: 'Recent seizure', pain: 'Pain or anxiety' },
+    'Drugs, fluids and losses': { saline: 'Large-volume 0.9% saline', vomiting: 'Vomiting / gastric drainage', diarrhoea: 'Diarrhoea / bowel fistula', diuretic: 'Diuretic', opioid: 'Opioid or sedative', nmb: 'Recent muscle relaxant', volatile: 'Volatile agent or suxamethonium', laparoscopy: 'CO₂ pneumoperitoneum', adrenaline: 'Adrenaline / β-agonist', metformin: 'Metformin', sglt2: 'SGLT2 inhibitor', salicylate: 'Salicylate taken', toxin: 'Methanol / glycol / unknown toxin', alcohol: 'Alcohol excess', starvation: 'Prolonged fasting', acetazolamide: 'Acetazolamide', steroid: 'Corticosteroids', transfusion: 'Massive transfusion', bicarb: 'Bicarbonate given' },
+    'Imaging': { bilateral: 'New bilateral opacities', focal: 'Consolidation / collapse / effusion', week: 'Onset within 1 week of an insult', cardiac: 'Heart failure or overload explains it', peep5: 'PEEP/CPAP ≥5 or HFNC ≥30 L/min' }
+  };
+  const LABEL = Object.assign({}, ...Object.values(TICKS));
+  const MGDL = { creatinine: 1, urea: 1 / 6.006 };
+
+  const RULES = [
+    { id: 'mh', name: 'Suspected malignant hyperthermia', exp: ['RAc', 'HAGMA', 'MAc'], need: [['Volatile agent or suxamethonium', c => c.t.volatile], ['PaCO₂ above 45 mmHg', c => c.v.pco2 > 45]], sup: [['temperature 38.8 °C or higher', c => c.v.temp >= 38.8, 2], ['potassium 5.5 or higher', c => c.v.k >= 5.5, 1], ['metabolic acidosis', c => c.acid, 1]], floor: 2, confirm: 'Emergency. Check rising end-tidal CO₂, rigidity, tachycardia and CK. Follow the local MH protocol and call for help.' },
+    { id: 'dka', name: c => c.v.glucose < 11.1 ? 'Euglycaemic diabetic ketoacidosis' : 'Diabetic ketoacidosis', exp: ['HAGMA', 'NAGMA', 'MAc'], formal: 'ADA/EASD 2024 consensus criteria', need: [['Glucose ≥200 mg/dL (11.1 mmol/L) or known diabetes', c => c.v.glucose >= 11.1 || c.t.diabetes], ['Blood ketones ≥3.0 mmol/L', c => c.v.ketones >= 3], ['pH <7.30 or HCO₃⁻ <18', c => c.v.ph < 7.3 || c.v.hco3 < 18]], sup: [], confirm: 'Look for the trigger: infection, missed insulin, SGLT2 inhibitor. Check potassium before insulin.', ref: 'dka' },
+    { id: 'dka?', name: 'Probable diabetic ketoacidosis (ketones not measured)', exp: ['HAGMA', 'NAGMA', 'MAc'], need: [['Known diabetes or glucose ≥200 mg/dL', c => c.v.glucose >= 11.1 || c.t.diabetes], ['High anion gap acidosis with HCO₃⁻ <18', c => c.hag && c.v.hco3 < 18], ['Ketones not entered', c => !has(c.v.ketones)]], sup: [['glucose 250 mg/dL or higher', c => c.v.glucose >= 13.9, 2], ['SGLT2 inhibitor', c => c.t.sglt2, 2], ['lactate does not explain the gap', c => c.v.lactate < 4, 1]], minus: [['kidney failure is reported', c => c.t.ckd || c.t.oliguria, 1], ['lactate is 4 or higher', c => c.v.lactate >= 4, 1]], confirm: 'Measure blood β-hydroxybutyrate (≥3.0 mmol/L) or urine ketones (≥2+).', ref: 'dka' },
+    { id: 'hhs', name: 'Hyperosmolar hyperglycaemic state', exp: [], formal: 'ADA/EASD 2024 consensus criteria', need: [['Glucose ≥600 mg/dL (33.3 mmol/L)', c => c.v.glucose >= 33.3], ['Effective osmolality >300 or measured >320', c => c.effOsm > 300 || c.v.osm > 320], ['Ketones <3.0 mmol/L', c => c.v.ketones < 3], ['pH ≥7.30 and HCO₃⁻ ≥15', c => c.v.ph >= 7.3 && c.v.hco3 >= 15]], sup: [], confirm: 'Assess volume deficit, sodium and trigger.', ref: 'dka' },
+    { id: 'septic', name: 'Septic shock with lactic acidosis', exp: ['HAGMA', 'MAc', 'RAl'], formal: 'Sepsis-3 clinical criteria', need: [['Suspected infection', c => c.t.infection], ['Vasopressor needed for MAP ≥65 after fluids', c => c.t.vasopressor], ['Lactate >2 mmol/L', c => c.v.lactate > 2]], sup: [], confirm: 'Confirm the source and organ dysfunction (SOFA).', ref: 'sepsis3', nm: c => c.acid ? 'Septic shock with metabolic acidosis' : 'Septic shock' },
+    { id: 'arrest', name: 'Post-cardiac arrest lactic acidosis', exp: ['HAGMA', 'MAc', 'RAc'], need: [['Cardiac arrest or post-ROSC', c => c.t.arrest], ['Metabolic acidosis', c => c.acid]], sup: [['lactate above 4', c => c.v.lactate > 4, 2], ['lactate above 2', c => c.v.lactate > 2, 1]], confirm: 'Trend lactate; find and treat the cause of the arrest.' },
+    { id: 'toxalc', name: 'Toxic alcohol poisoning', exp: ['HAGMA', 'MAc'], need: [['High anion gap acidosis', c => c.hag], ['Toxin exposure or osmolar gap above 10', c => c.t.toxin || c.osmGap > 10]], sup: [['toxin exposure is reported', c => c.t.toxin, 1], ['osmolar gap above 10', c => c.osmGap > 10, 1], ['osmolar gap above 25', c => c.osmGap > 25, 1]], confirm: 'Send methanol and ethylene glycol levels. A normal osmolar gap does not exclude late presentation. Contact a poisons centre early.' },
+    { id: 'sal', name: 'Salicylate poisoning', exp: ['HAGMA', 'MAc', 'RAl'], need: [['Salicylate taken', c => c.t.salicylate]], sup: [['respiratory alkalosis', c => c.on('RAl'), 1], ['high anion gap acidosis', c => c.hag, 1]], confirm: 'Measure serial salicylate levels.', ref: 'salicylate' },
+    { id: 'aka', name: c => c.t.alcohol ? 'Alcoholic ketoacidosis' : 'Starvation ketoacidosis', exp: ['HAGMA', 'MAc'], need: [['High anion gap acidosis', c => c.hag], ['Alcohol excess or prolonged fasting', c => c.t.alcohol || c.t.starvation], ['DKA criteria not met', c => !(c.v.ketones >= 3 && (c.t.diabetes || c.v.glucose >= 11.1))]], sup: [['blood ketones raised', c => c.v.ketones >= 1.5, 2], ['vomiting', c => c.t.vomiting, 1], ['glucose not raised', c => c.v.glucose < 11.1, 1]], confirm: 'Measure ketones, glucose, phosphate and lactate. Exclude toxic alcohols.' },
+    { id: 'sepsisLac', name: 'Sepsis with lactic acidosis', exp: ['HAGMA', 'MAc', 'RAl'], need: [['Suspected infection', c => c.t.infection], ['Metabolic acidosis', c => c.acid], ['Lactate >2 mmol/L', c => c.v.lactate > 2], ['Septic shock criteria not met', c => !c.t.vasopressor]], sup: [['infection with raised lactate', () => true, 1], ['poor perfusion', c => c.t.hypotension, 1], ['lactate 4 or higher', c => c.v.lactate >= 4, 1]], confirm: 'Confirm the source and organ dysfunction (SOFA). Repeat lactate.', ref: 'sepsis3' },
+    { id: 'hypoperf', name: 'Lactic acidosis from shock or hypoperfusion', exp: ['HAGMA', 'MAc'], need: [['Metabolic acidosis', c => c.acid], ['Lactate >2 mmol/L', c => c.v.lactate > 2], ['Hypotension, poor perfusion or vasopressor', c => c.t.hypotension || c.t.vasopressor], ['No infection reported', c => !c.t.infection]], sup: [['hypoperfusion with raised lactate', () => true, 1], ['lactate 4 or higher', c => c.v.lactate >= 4, 1]], confirm: 'Find the type of shock: bleeding, cardiac, obstructive, distributive. Consider mesenteric ischaemia.' },
+    { id: 'mala', name: 'Metformin-associated lactic acidosis', exp: ['HAGMA', 'MAc'], need: [['Metformin', c => c.t.metformin], ['Metabolic acidosis', c => c.acid], ['Lactate >5 mmol/L', c => c.v.lactate > 5]], sup: [['metformin with severe lactataemia', () => true, 1], ['kidney impairment', c => c.kid, 1]], confirm: 'Check renal function and exclude other causes of raised lactate.' },
+    { id: 'uraemia', name: 'Uraemic metabolic acidosis (kidney failure)', exp: ['HAGMA', 'NAGMA', 'MAc'], need: [['Metabolic acidosis', c => c.acid], ['Kidney disease, oliguria or creatinine ≥4 mg/dL', c => c.kid]], sup: [['creatinine 4 mg/dL or higher', c => c.v.creatinine >= 4, 2], ['known kidney disease or oliguria', c => c.t.ckd || c.t.oliguria, 1], ['potassium 5.5 or higher', c => c.v.k >= 5.5, 1]], confirm: 'Check creatinine, urea, potassium with ECG, and phosphate.' },
+    { id: 'typeB', name: 'Lactate rise from adrenaline or β-agonist', exp: ['HAGMA', 'MAc'], need: [['Adrenaline or β-agonist', c => c.t.adrenaline], ['Lactate >2 mmol/L', c => c.v.lactate > 2]], sup: [['drug exposure', () => true, 1], ['no hypoperfusion reported', c => !c.t.hypotension && !c.t.vasopressor && !c.t.arrest, 1]], confirm: 'Repeat lactate after the dose falls; confirm good perfusion.' },
+    { id: 'seiz', name: 'Post-seizure lactic acidosis', exp: ['HAGMA', 'MAc'], need: [['Recent seizure', c => c.t.seizure], ['Metabolic acidosis', c => c.acid], ['Lactate >2 mmol/L', c => c.v.lactate > 2]], sup: [['seizure with raised lactate', () => true, 2]], confirm: 'Usually clears within 1–2 hours. If not, look for another cause.' },
+    { id: 'gut', name: 'Gastrointestinal bicarbonate loss', exp: ['NAGMA', 'MAc'], need: [['Normal anion gap acidosis', c => c.nag], ['Diarrhoea or bowel fistula', c => c.t.diarrhoea]], sup: [['bicarbonate loss from the bowel', () => true, 2]], confirm: 'A negative urine anion gap supports this.' },
+    { id: 'saline', name: 'Hyperchloraemic acidosis from 0.9% saline', exp: ['NAGMA', 'MAc'], need: [['Normal anion gap acidosis', c => c.nag], ['Large-volume saline', c => c.t.saline]], sup: [['saline load', () => true, 1], ['chloride above 106', c => c.v.cl > 106, 1]], confirm: 'Check that lactate and ketones are normal.' },
+    { id: 'acetaz', name: 'Acetazolamide-induced acidosis', exp: ['NAGMA', 'MAc'], need: [['Normal anion gap acidosis', c => c.nag], ['Acetazolamide', c => c.t.acetazolamide]], sup: [['drug exposure', () => true, 2]], confirm: 'Review the drug and potassium.' },
+    { id: 'rta', name: 'Renal tubular acidosis', exp: ['NAGMA'], need: [['Normal anion gap acidosis', c => c.on('NAGMA')], ['No raised anion gap', c => !c.on('HAGMA')], ['No bowel loss, saline or acetazolamide', c => !c.t.diarrhoea && !c.t.saline && !c.t.acetazolamide]], sup: [['normal-gap acidosis without another cause', () => true, 1]], confirm: 'Check urine pH, urine anion gap and potassium (low in types 1 and 2, high in type 4).' },
+    { id: 'vomit', name: 'Metabolic alkalosis from vomiting or gastric loss', exp: ['MAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Vomiting or gastric drainage', c => c.t.vomiting]], sup: [['gastric acid loss', () => true, 2], ['chloride below 98', c => c.v.cl < 98, 1]], confirm: 'Urine chloride below 20 mmol/L supports volume and chloride depletion.' },
+    { id: 'posthyp', name: 'Post-hypercapnic metabolic alkalosis', exp: ['MAl', 'RAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Chronic CO₂ retainer', c => c.ret], ['On NIV or ventilator', c => c.vent]], sup: [['chronic retainer now ventilated', () => true, 2], ['PaCO₂ at or below 45', c => c.v.pco2 <= 45, 1]], confirm: 'Compare with the usual PaCO₂. Review the ventilation target.' },
+    { id: 'diur', name: 'Diuretic-induced metabolic alkalosis', exp: ['MAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Diuretic', c => c.t.diuretic]], sup: [['diuretic use', () => true, 1], ['potassium below 3.5', c => c.v.k < 3.5, 1]], confirm: 'Check volume status, potassium, magnesium and urine chloride.' },
+    { id: 'citrate', name: 'Citrate load from transfusion', exp: ['MAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Massive transfusion', c => c.t.transfusion]], sup: [['citrate metabolised to bicarbonate', () => true, 2]], confirm: 'Check ionised calcium.' },
+    { id: 'bic', name: 'Alkalosis from administered bicarbonate', exp: ['MAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Bicarbonate given', c => c.t.bicarb]], sup: [['bicarbonate given', () => true, 2]], confirm: 'Repeat the gas.' },
+    { id: 'steroid', name: 'Corticosteroid or mineralocorticoid excess', exp: ['MAl'], need: [['Metabolic alkalosis', c => c.on('MAl')], ['Corticosteroids', c => c.t.steroid]], sup: [['steroid exposure', () => true, 1], ['potassium below 3.5', c => c.v.k < 3.5, 1]], confirm: 'Check blood pressure and urine chloride (usually above 20 mmol/L).' },
+    { id: 'aecopd', name: c => c.v.ph < 7.35 ? c.phase === 'acute' ? 'COPD exacerbation with acute respiratory acidosis' : 'COPD exacerbation with acute-on-chronic respiratory failure' : 'Chronic compensated hypercapnia from COPD', exp: ['RAc'], need: [['COPD', c => c.t.copd], ['Respiratory acidosis', c => c.on('RAc') && c.prim === 'RAc']], sup: [['COPD with raised PaCO₂', () => true, 2], ['bicarbonate raised', c => c.v.hco3 > 28, 1]], confirm: 'Compare with an old gas. Look for infection, pneumothorax, sedation and excess oxygen.' },
+    { id: 'opioid', name: 'Opioid or sedative hypoventilation', exp: ['RAc'], need: [['Respiratory acidosis', c => c.prim === 'RAc'], ['Opioid or sedative', c => c.t.opioid]], sup: [['drug exposure', () => true, 1], ['drowsy or slow breathing', c => c.t.drowsy, 2], ['normal A–a gradient', c => c.ox.aaState === 'normal', 1]], confirm: 'Check respiratory rate, pupils and response to the appropriate reversal agent.' },
+    { id: 'nmb', name: 'Residual neuromuscular blockade', exp: ['RAc'], need: [['Respiratory acidosis', c => c.prim === 'RAc'], ['Recent muscle relaxant', c => c.t.nmb]], sup: [['recent relaxant', () => true, 1], ['breathless or weak breathing', c => c.t.distress || c.t.drowsy, 1]], confirm: 'Quantitative train-of-four ratio below 0.9.' },
+    { id: 'asthma', name: 'Life-threatening asthma with ventilatory fatigue', exp: ['RAc'], need: [['Acute asthma', c => c.t.wheeze], ['PaCO₂ not low', c => c.v.pco2 >= 35]], sup: [['PaCO₂ normal or high in acute asthma', () => true, 2], ['PaCO₂ above 45', c => c.v.pco2 > 45, 1]], confirm: 'A normal or rising PaCO₂ in acute asthma is a danger sign. Exclude pneumothorax. Senior help now.' },
+    { id: 'nmd', name: 'Neuromuscular ventilatory failure', exp: ['RAc'], need: [['Respiratory acidosis', c => c.prim === 'RAc'], ['Neuromuscular disease', c => c.t.nmd]], sup: [['neuromuscular weakness', () => true, 2]], confirm: 'Measure vital capacity and cough strength; assess bulbar function.' },
+    { id: 'ohs', name: 'Obesity hypoventilation syndrome', exp: ['RAc'], need: [['Respiratory acidosis', c => c.prim === 'RAc'], ['Obesity hypoventilation or OSA', c => c.t.ohs]], sup: [['known sleep-disordered breathing', () => true, 1], ['bicarbonate above 27', c => c.v.hco3 > 27, 1]], confirm: 'BMI of 30 or more with awake hypercapnia and no other cause.' },
+    { id: 'pneumo', name: 'CO₂ absorption during laparoscopy', exp: ['RAc'], need: [['CO₂ above expected', c => c.on('RAc')], ['CO₂ pneumoperitoneum', c => c.t.laparoscopy]], sup: [['CO₂ insufflation', () => true, 2]], confirm: 'Check minute ventilation, surgical emphysema and end-tidal CO₂.' },
+    { id: 'brain', name: 'Central hypoventilation (reduced consciousness)', exp: ['RAc'], need: [['Respiratory acidosis', c => c.prim === 'RAc'], ['Drowsy, brain injury or seizure', c => c.t.drowsy || c.t.cns || c.t.seizure], ['No opioid or sedative', c => !c.t.opioid]], sup: [['reduced drive', () => true, 1], ['acute brain injury', c => c.t.cns, 1]], confirm: 'Drowsiness may be the cause or the result of the high CO₂. Check the airway, glucose and drugs.' },
+    { id: 'ventlow', name: 'Ventilation set too low for the acid or CO₂ load', exp: ['RAc'], need: [['On NIV or ventilator', c => c.vent], ['PaCO₂ above expected', c => c.on('RAc')]], sup: [['PaCO₂ is ventilator-dependent', () => true, 1], ['PaCO₂ high for a metabolic acidosis', c => c.prim === 'MAc', 1]], confirm: 'Check settings, leak, dead space, tube position and compliance.' },
+    { id: 'pneumonia', name: 'Pneumonia or focal lung disease with hypoxaemia', exp: ['RAl', 'RAc'], need: [['Focal consolidation, collapse or effusion', c => c.t.focal], ['Reduced oxygenation', c => c.low]], sup: [['imaging change', () => true, 1], ['suspected infection', c => c.t.infection, 1], ['widened A–a gradient', c => c.ox.aaState === 'widened', 1]], confirm: 'Correlate with fever, sputum, white count and imaging.' },
+    { id: 'pe', name: 'Suspected pulmonary embolism', exp: ['RAl'], need: [['Sudden breathlessness with clot risk', c => c.t.pe]], sup: [['clinical suspicion', () => true, 1], ['respiratory alkalosis', c => c.on('RAl'), 1], ['widened A–a gradient or low P/F', c => c.ox.aaState === 'widened' || c.ox.pf <= 300, 1]], confirm: 'Use a pretest probability score, then D-dimer or CT pulmonary angiography. A normal gas does not exclude it.' },
+    { id: 'sepsisRA', name: 'Early sepsis with hyperventilation', exp: ['RAl'], need: [['Respiratory alkalosis', c => c.on('RAl')], ['Suspected infection', c => c.t.infection], ['No metabolic acidosis', c => !c.acid]], sup: [['infection with respiratory alkalosis', () => true, 1], ['lactate above 2', c => c.v.lactate > 2, 1]], confirm: 'Check lactate, organ function and source.' },
+    { id: 'liver', name: 'Hyperventilation of liver disease', exp: ['RAl'], need: [['Respiratory alkalosis', c => c.on('RAl')], ['Liver disease', c => c.t.liver]], sup: [['liver disease', () => true, 1]], confirm: 'Exclude sepsis and hypoxaemia first.' },
+    { id: 'venthigh', name: 'Over-ventilation', exp: ['RAl'], need: [['On NIV or ventilator', c => c.vent], ['PaCO₂ below expected', c => c.on('RAl')]], sup: [['PaCO₂ is ventilator-dependent', () => true, 1], ['primary respiratory alkalosis', c => c.prim === 'RAl', 1]], confirm: 'Check settings and patient triggering. Correct slowly in brain injury.' },
+    { id: 'cnsRA', name: 'Central neurogenic hyperventilation', exp: ['RAl'], need: [['Respiratory alkalosis', c => c.prim === 'RAl'], ['Acute brain injury or stroke', c => c.t.cns], ['Not ventilated', c => !c.vent]], sup: [['acute brain injury', () => true, 1]], confirm: 'Exclude hypoxaemia, sepsis and aspiration first.' },
+    { id: 'preg', name: 'Physiological respiratory alkalosis of pregnancy', exp: ['RAl'], need: [['Pregnant', c => c.t.pregnant], ['PaCO₂ 27–34 with HCO₃⁻ 18–22', c => c.v.pco2 >= 27 && c.v.pco2 <= 34 && c.v.hco3 >= 18 && c.v.hco3 <= 22]], sup: [['expected pattern in pregnancy', () => true, 2]], confirm: 'Physiological only if oxygenation is normal and she is well.' },
+    { id: 'pain', name: 'Hyperventilation from pain or anxiety', exp: ['RAl'], need: [['Respiratory alkalosis', c => c.prim === 'RAl'], ['Pain or anxiety', c => c.t.pain], ['Oxygenation not reduced', c => !c.low], ['No infection, clot risk or salicylate', c => !c.t.infection && !c.t.pe && !c.t.salicylate], ['No metabolic acidosis', c => !c.acid]], sup: [['pain or anxiety', () => true, 1]], confirm: 'A diagnosis of exclusion.' }
+  ];
+
+  function context(v, t, o) {
+    const ctx = { sample: o.sample || 'arterial', group: 'adult', age: has(o.age) ? o.age : null, pregnant: t.pregnant ? 'yes' : 'no', chronicity: o.onset || 'unknown', hco3Source: 'calculated', support: { room: 'room', oxygen: 'supp', niv: 'niv', imv: 'imv' }[o.support] || 'unknown', pbMode: has(o.altitude) ? 'alt' : '', alt: o.altitude, agLow: o.agLow, agHigh: o.agHigh, conditions: [], chronic: [], factors: [] };
+    if (t.infection) ctx.conditions.push('sepsis'); if (t.hypotension || t.vasopressor) ctx.conditions.push('shock'); if (t.arrest) ctx.conditions.push('arrest'); if (v.ketones >= 3) ctx.conditions.push('dka'); if (t.oliguria) ctx.conditions.push('renal'); if (t.copd) ctx.conditions.push('copd'); if (t.distress) ctx.conditions.push('distress'); if (!ctx.conditions.length) ctx.conditions.push('other');
+    for (const k of ['copd', 'ohs', 'nmd', 'ckd', 'liver', 'diabetes']) if (t[k]) ctx.chronic.push(k);
+    for (const k of Object.keys(Z.OPT.factors)) if (t[k]) ctx.factors.push(k);
+    return ctx;
+  }
+
+  function oxygenDx(r, t) {
+    const v = r.values, ox = r.oxygen; if (!ox.available) return { text: ox.reason, level: 'na' };
+    const pf = ox.pf, ards = pf <= 300 && t.bilateral && t.week && !t.cardiac && t.peep5;
+    if (ards) return { text: `ARDS criteria met (${pf <= 100 ? 'severe' : pf <= 200 ? 'moderate' : 'mild'} range, P/F ${rd(pf, 0)})`, note: 'Berlin and 2024 global definitions: timing, bilateral opacities, cause of oedema, and P/F on support.', level: 'bad', ards: true };
+    const hyper = v.pco2 > 45, acute = v.ph < 7.35;
+    if (v.po2 < 60 && hyper) return { text: `Type 2 (hypercapnic) respiratory failure${r.ab && r.ab.primary === 'RAc' ? acute ? r.ab.comp.phase === 'intermediate' ? ', acute-on-chronic pattern' : r.ab.comp.phase === 'acute' ? ', acute' : '' : ', compensated' : ''}`, note: ox.aaState === 'normal' ? 'The A–a gradient is normal, so hypoventilation explains the low PaO₂.' : ox.aaState === 'widened' ? 'The A–a gradient is also wide, so there is a lung problem as well.' : '', level: acute ? 'bad' : 'mid' };
+    if (v.po2 < 60) return { text: 'Type 1 (hypoxaemic) respiratory failure', note: ox.aaState === 'widened' ? 'The A–a gradient is wide: V/Q mismatch, shunt or diffusion problem.' : '', level: 'bad' };
+    if (hyper && acute && r.ab && r.ab.primary === 'RAc') return { text: has(v.fio2) && v.fio2 > 0.21 ? 'Type 2 (hypercapnic) respiratory failure, with PaO₂ supported by oxygen' : 'Hypercapnia with acidaemia: ventilatory failure', level: 'bad' };
+    if (pf !== null && pf <= 300) return { text: `${pf <= 200 ? 'Hypoxaemic respiratory failure on oxygen' : 'Impaired oxygenation'} (P/F ${rd(pf, 0)})`, note: t.bilateral ? 'ARDS needs onset within 1 week, oedema not explained by the heart, and PEEP/CPAP ≥5 or HFNC ≥30 L/min.' : 'Imaging is needed to find the cause.', level: pf <= 200 ? 'bad' : 'mid' };
+    if (!has(v.fio2)) return { text: `PaO₂ ${rd(v.po2, 0)} mmHg, FiO₂ not entered`, note: 'Oxygenation cannot be judged without FiO₂.', level: 'na' };
+    return { text: v.po2 < 80 ? 'Mildly reduced PaO₂' : 'Oxygenation adequate for this FiO₂', level: v.po2 < 80 ? 'mid' : 'ok' };
+  }
+
+  function diagnose(v, t, o) {
+    const ctx = context(v, t, o), r = E.analyse(v, Z.options(ctx, v));
+    if (r.status !== 'ok') return { ok: false, status: r.status, r, missing: r.missingCore };
+    const R = Z.reason(r, ctx), codes = r.ab.disorders.map(d => d.code), on = k => codes.includes(k), ox = r.oxygen;
+    const c = { v, t, r, ox, on, prim: r.ab.primary, phase: r.ab.comp && r.ab.comp.phase, acid: ['HAGMA', 'NAGMA', 'MAc'].some(on), hag: on('HAGMA') || on('MAc'), nag: on('NAGMA') || on('MAc'), vent: ['niv', 'imv'].includes(o.support), low: ox.available && (v.po2 < 70 || ox.pf <= 300),
+      kid: !!(t.ckd || t.oliguria || v.creatinine >= 4), ret: !!(t.copd || t.ohs || t.nmd || o.onset === 'chronic') };
+    c.effOsm = has(v.na) && has(v.glucose) ? 2 * v.na + v.glucose : NaN; c.osmGap = has(v.osm) && has(v.na) && has(v.glucose) && has(v.urea) ? v.osm - (2 * v.na + v.glucose + v.urea) : NaN;
+    const hits = [];
+    RULES.forEach((q, i) => {
+      if (!q.need.every(n => n[1](c))) return;
+      const s = q.sup.filter(x => x[1](c)), m = (q.minus || []).filter(x => x[1](c)); let score = s.reduce((n, x) => n + x[2], 0) - m.reduce((n, x) => n + x[2], 0);
+      const formal = !!q.formal; if (!formal && score < 1) return; if (q.floor && score < q.floor) return;
+      hits.push({ id: q.id, name: q.nm ? q.nm(c) : typeof q.name === 'function' ? q.name(c) : q.name, tier: formal ? 3 : score >= 2 ? 2 : 1, score, order: i, exp: on('HAGMA') && q.exp.includes('HAGMA') ? q.exp.filter(k => k !== 'NAGMA') : q.exp, formal: q.formal || null, met: q.need.map(n => n[0]).filter(n => !/^(No |DKA criteria not|Septic shock criteria not|Ketones not)/.test(n)), support: s.map(x => x[0]).filter(x => !q.need.some(n => n[0].toLowerCase() === x)), against: m.map(x => x[0]), confirm: q.confirm, ref: q.ref || null });
+    });
+    hits.sort((a, b) => b.tier - a.tier || b.score - a.score || a.order - b.order);
+    /* Final diagnosis: the top match, plus any strong match that explains a disorder still unexplained. */
+    const main = [], done = new Set(); for (const h of hits) { const adds = h.exp.some(k => on(k) && !done.has(k)); if (h.id === 'mh' || (h.tier === 3) || (h.tier === 2 && adds) || (!main.length && adds)) { main.push(h); h.exp.forEach(k => done.add(k)); } }
+    if (!main.length && hits.length && !codes.length) main.push(hits[0]);
+    const unexplained = r.ab.disorders.filter(d => !done.has(d.code)).map(d => ({ name: d.name, certainty: d.certainty, consider: (R.causes.find(x => x.code === d.code) || { consider: [] }).consider.slice(0, 5) }));
+    const osmGap = Number.isFinite(c.osmGap) ? c.osmGap : null;
+    return { ok: true, r, R, ctx, abg: R.headline, status: R.status, main, others: hits.filter(h => !main.includes(h)).slice(0, 5), unexplained, oxy: oxygenDx(r, t), osmGap, anyTick: Object.values(t).some(Boolean) || has(v.ketones) || has(v.creatinine) };
+  }
+
+  const X = (id, v, t, o, expect) => ({ id, v, t: Object.fromEntries(t.split(' ').filter(Boolean).map(k => [k, true])), o: Object.assign({ sample: 'arterial', onset: 'unknown' }, o), expect });
+  const EXAMPLES = [
+    ['Diabetic ketoacidosis', X('dka', { ketones: 6.1 }, 'diabetes', { support: 'room' }, ['dka'])], ['Septic shock', X('septic-shock', {}, 'infection hypotension vasopressor', { support: 'oxygen' }, ['septic'])],
+    ['COPD exacerbation', X('copd', {}, 'copd distress drowsy', { support: 'oxygen', onset: 'chronic' }, ['aecopd'])], ['Opioid hypoventilation', X('opioid', {}, 'opioid drowsy', { support: 'room', onset: 'acute', altitude: 0 }, ['opioid'])],
+    ['Pneumonia', X('pneumonia', {}, 'infection focal distress', { support: 'room', onset: 'acute', altitude: 0 }, ['pneumonia'])], ['Missed dialysis with diarrhoea', X('renal', { creatinine: 11.2 }, 'ckd oliguria diarrhoea', { support: 'room' }, ['uraemia', 'gut'])],
+    ['Post-cardiac arrest', X('post-rosc', {}, 'arrest hypotension', { support: 'imv' }, ['arrest'])], ['Salicylate poisoning', X('salicylate', {}, 'salicylate', { support: 'room' }, ['sal'])],
+    ['Gastric outlet obstruction', X('vomiting', {}, 'vomiting', { support: 'room' }, ['vomit'])], ['Saline during laparotomy', X('laparotomy', {}, 'saline', { support: 'imv' }, ['saline', 'ventlow'])],
+    ['Post-hypercapnic alkalosis', X('posthypercapnia', {}, 'copd diuretic', { support: 'imv', onset: 'chronic' }, ['posthyp'])], ['Alcohol, vomiting and fever', X('triple', { ketones: 3.4 }, 'infection vomiting alcohol liver', { support: 'room' }, ['aka', 'vomit', 'sepsisLac'])]
+  ];
+  return { TICKS, LABEL, RULES, EXAMPLES, MGDL, diagnose };
+});
+
+</script><script>
+{
+  const E = ABGEngine, D = ABGDx, { rd, has } = E, $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  /* id, label, unit options (first is default) with the factor to the engine's unit */
+  const F = {
+    g0: [['ph', 'pH'], ['pco2', 'PaCO₂', { mmHg: 1, kPa: 7.50062 }], ['hco3', 'HCO₃⁻', 'mmol/L'], ['po2', 'PaO₂', { mmHg: 1, kPa: 7.50062 }], ['fio2', 'FiO₂', '%']],
+    g1: [['na', 'Sodium', 'mmol/L'], ['cl', 'Chloride', 'mmol/L'], ['k', 'Potassium', 'mmol/L'], ['albumin', 'Albumin', { 'g/dL': 1, 'g/L': 0.1 }], ['lactate', 'Lactate', 'mmol/L'], ['glucose', 'Glucose', { 'mg/dL': 1 / 18.016, 'mmol/L': 1 }], ['ketones', 'Blood ketones', 'mmol/L'], ['creatinine', 'Creatinine', { 'mg/dL': 1, 'µmol/L': 1 / 88.4 }], ['urea', 'Urea', { 'mg/dL': 1 / 6.006, 'mmol/L': 1 }], ['osm', 'Measured osmolality', 'mOsm/kg'], ['temp', 'Temperature', '°C']],
+    g2: [['age', 'Age', 'years'], ['altitude', 'Altitude', 'metres'], ['agLow', 'Local AG range, low', 'mmol/L'], ['agHigh', 'Local AG range, high', 'mmol/L']]
+  }, ALL = Object.values(F).flat(), SEL = [['sample', 'Sample', [['arterial', 'Arterial'], ['venous', 'Venous'], ['capillary', 'Capillary']]], ['support', 'Breathing support', [['', 'Not given'], ['room', 'Room air'], ['oxygen', 'Oxygen or HFNC'], ['niv', 'NIV'], ['imv', 'Ventilator']]], ['onset', 'CO₂ or breathing change', [['unknown', 'Not known'], ['acute', 'New (acute)'], ['chronic', 'Long-standing']]]];
+  for (const g in F) $('#' + g).innerHTML = F[g].map(([k, n, u]) => `<div><label for="${k}">${n} ${typeof u === 'string' ? `<small>${u}</small>` : ''}</label><input id="${k}" inputmode="decimal">${u && typeof u === 'object' ? `<select id="${k}U" aria-label="${n} unit" style="min-height:34px;padding:2px 6px;font-size:14px;margin-top:4px">${Object.keys(u).map(x => `<option>${x}</option>`).join('')}</select>` : ''}</div>`).join('') + (g === 'g2' ? SEL.map(([k, n, o]) => `<div style="grid-column:span 1"><label for="${k}">${n}</label><select id="${k}">${o.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select></div>`).join('') : '');
+  $('#g2').style.gridTemplateColumns = 'repeat(auto-fill,minmax(150px,1fr))';
+  $('#ticks').innerHTML = Object.entries(D.TICKS).map(([h, o]) => `<h3>${h}</h3><div class="chips">${Object.entries(o).map(([k, n]) => `<label><input type="checkbox" id="t-${k}">${esc(n)}</label>`).join('')}</div>`).join('');
+  $('#ex').innerHTML += D.EXAMPLES.map((x, i) => `<option value="${i}">${esc(x[0])}</option>`).join('');
+  const num = s => { s = s.trim().replace(/[−–]/g, '-').replace(',', '.'); return s === '' ? null : /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN; };
+  let text = '';
+
+  function read() {
+    const v = {}, o = {}, bad = [];
+    for (const [k, , u] of ALL) { const n = num($('#' + k).value), e = Number.isNaN(n); $('#' + k).classList.toggle('bad', e); if (e) bad.push(k); if (n === null || e) continue; const x = u && typeof u === 'object' ? n * u[$('#' + k + 'U').value] : n; if (['age', 'altitude', 'agLow', 'agHigh'].includes(k)) o[k] = x; else v[k] = k === 'fio2' ? x / 100 : x; }
+    for (const [k] of SEL) o[k] = $('#' + k).value; const t = {}; for (const k in D.LABEL) if ($('#t-' + k).checked) t[k] = true;
+    if (o.support === 'room' && !has(v.fio2) && !bad.includes('fio2')) v.fio2 = 0.21; return { v, o, t, bad };
+  }
+  const gauge = (n, x, min, max, lo, hi, dp, u) => { const p = y => Math.max(1, Math.min(99, (y - min) / (max - min) * 100)), st = !has(x) ? '' : x < lo ? 'low' : x > hi ? 'high' : 'ok'; return `<div class="ga ${st}"><span>${n}</span><div class="tr" title="${u}"><i style="left:${p(lo)}%;width:${p(hi) - p(lo)}%"></i>${has(x) ? `<b style="left:${p(x)}%"></b>` : ''}</div><output>${has(x) ? x.toFixed(dp) : '–'}<small>${st ? { low: 'Low', high: 'High', ok: 'In range' }[st] : 'Not entered'}</small></output></div>`; };
+  const gauges = v => `<div class="gs">${gauge('pH', v.ph, 6.9, 7.8, 7.35, 7.45, 2, '')}${gauge('PaCO₂', v.pco2, 10, 100, 35, 45, 0, 'mmHg')}${gauge('HCO₃⁻', v.hco3, 2, 46, 22, 26, 0, '')}</div>`;
+  const list = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, TAG = { 3: 'Criteria met', 2: 'Best fit', 1: 'Possible' };
+  function draw() {
+    const { v, o, t, bad } = read(), d = D.diagnose(v, t, o), out = $('#out'), bar = $('#bar'), hh = d.r.validation.hh;
+    $('#chk').textContent = hh ? hh.status === 'consistent' ? `The three values agree (calculated pH ${hh.expectedPh.toFixed(2)}).` : `Calculated pH is ${hh.expectedPh.toFixed(2)}.` : 'pH, PaCO₂ and HCO₃⁻ are required.';
+    if (!d.ok || bad.length) {
+      const blk = d.r.validation.issues.filter(i => i.level === 'block'), stop = blk.length || bad.length, name = { ph: 'pH', pco2: 'PaCO₂', hco3: 'HCO₃⁻' }, h = bad.length ? 'Some entries are not numbers' : blk.length ? 'No diagnosis: these values need checking' : 'Enter ' + d.missing.map(k => name[k]).join(', ') + ' to get a diagnosis';
+      const calc = !stop && d.missing.length === 1 && d.missing[0] === 'hco3' && has(v.ph) && has(v.pco2);
+      out.innerHTML = `<div class="ans ${stop ? 'stop' : 'wait'}"><div class="d s">${h}</div></div>${gauges(v)}<div class="body">${bad.length ? `<p>Check: ${bad.map(k => ALL.find(f => f[0] === k)[1]).join(', ')}.</p>` : blk.map(i => `<p>${esc(i.text)}${i.suggest ? ` ${i.suggest.unit ? `Change the unit to ${i.suggest.value}.` : `Did you mean ${i.suggest.value}?`}` : ''}</p>`).join('') || '<p class="hint">The answer appears here as you type. Add electrolytes for the anion gap, and tick the clinical details to get the cause.</p>'}${calc ? `<button id="calc" type="button">HCO₃⁻ not printed? Use the calculated value, ${rd(E.hco3From(v.ph, v.pco2))}</button>` : ''}</div>`;
+      bar.className = 'wait'; bar.textContent = h; if (calc) $('#calc').onclick = () => { $('#hco3').value = rd(E.hco3From(v.ph, v.pco2)); save(); draw(); }; text = ''; return;
+    }
+    const { R, r } = d, c = r.ab.comp, clin = d.main.map(m => m.name).join(' + '), top = d.main[0], al = R.alerts.filter(a => a.level !== 'note'), miss = [];
+    if (!r.ag) miss.push('Sodium and chloride: without them a hidden metabolic acidosis cannot be excluded'); else if (!has(v.albumin)) miss.push('Albumin: a low value hides a raised anion gap');
+    if (r.ab.disorders.some(x => /HAGMA|MAc/.test(x.code))) { if (!has(v.lactate)) miss.push('Lactate'); if (!has(v.ketones)) miss.push('Blood ketones'); if (!has(v.creatinine)) miss.push('Creatinine'); }
+    if (has(v.po2) && !has(v.fio2)) miss.push('FiO₂: PaO₂ cannot be judged without it'); if (has(v.po2) && has(v.fio2) && !has(o.altitude) && v.po2 < 80) miss.push('Altitude (0 at sea level): needed for the A–a gradient'); if (r.ab.primary === 'RAc' && o.onset === 'unknown') miss.push('Old gas or usual PaCO₂');
+    const none = !r.ab.disorders.length, clinical = clin || (none ? 'None needed for this acid–base result' : d.anyTick ? 'No rule matches the details given' : 'Tick the clinical details to get the cause');
+    const notes = [...R.cautions.filter(x => !/not known whether/.test(x)), ...r.validation.issues.filter(i => i.level === 'warn').map(i => i.text)];
+    out.innerHTML = `<div class="ans"><p class="k">Acid–base diagnosis</p><p class="d">${esc(d.abg)}</p><p class="k">${top ? top.tier === 1 ? 'Possible clinical diagnosis' : 'Most likely clinical diagnosis' : 'Clinical diagnosis'}</p><p class="d ${clin ? '' : 's'}">${esc(clinical)}</p>${has(v.po2) ? `<p class="k">Oxygenation</p><p class="d s">${esc(d.oxy.text)}</p>` : ''}</div>${gauges(v)}
+      <div class="body">${al.length ? `<div><h2>Act on or check now</h2>${al.map(a => `<div class="al ${a.level}"><b>${esc(a.title)}</b>${esc(a.why)}</div>`).join('')}</div>` : ''}
+      ${d.main.length ? `<div><h2 style="margin-bottom:10px">Why this diagnosis</h2>${d.main.map(m => `<div class="dx"><h3>${esc(m.name)}</h3><span class="tag t${m.tier}">${TAG[m.tier]}${m.formal ? ': ' + esc(m.formal) : ''}</span>${list([...m.met, ...m.support.map(s => s[0].toUpperCase() + s.slice(1))])}${m.against.length ? `<p class="hint">Against: ${esc(m.against.join('; '))}.</p>` : ''}<p><b>To confirm:</b> ${esc(m.confirm)}</p></div>`).join('')}</div>` : ''}
+      ${d.unexplained.length ? `<div><h2>Not yet explained</h2>${d.unexplained.map(u => `<p>${esc(u.name)}${u.certainty === 'possible' ? ' (possible)' : ''}. Consider: ${esc(u.consider.join('; ') || 'review the history')}.</p>`).join('')}</div>` : ''}
+      ${d.others.length ? `<div><h2>Also consider</h2>${list(d.others.map(m => `${m.name}: ${m.confirm}`))}</div>` : ''}
+      <div><h2 style="margin-bottom:8px">Working</h2><dl class="work"><dt>pH</dt><dd>${esc(R.status)}</dd><dt>Primary</dt><dd>${esc(r.ab.why)}</dd>${c ? `<dt>Compensation</dt><dd>${esc(c.expected.map(e => `${e.label}: ${c.variable} ${rd(e.low)}–${rd(e.high)}`).join('; '))} ${c.unit}. Measured ${rd(c.actual)}. ${esc(c.verdict)}.</dd>` : ''}<dt>Anion gap</dt><dd>${esc(R.ag.slice(0, 5).filter(x => !/^Assumes/.test(x)).join(' '))}</dd>${has(v.po2) ? `<dt>Oxygen</dt><dd>${esc(R.oxy.filter(x => !/^This does not diagnose/.test(x)).join(' '))} ${esc(d.oxy.note || '')}</dd>` : ''}${d.osmGap !== null ? `<dt>Osmolar gap</dt><dd>${rd(d.osmGap)} mOsm/kg (above 10 is raised).</dd>` : ''}</dl></div>
+      ${miss.length ? `<div><h2>Would sharpen the diagnosis</h2>${list(miss)}</div>` : ''}${notes.length ? `<div><h2>Cautions</h2>${list(notes)}</div>` : ''}<div class="row"><button id="copy" type="button">Copy result</button></div></div>`;
+    bar.className = ''; bar.innerHTML = `<small>${esc(d.abg)}</small>${esc(clin || 'See the full result')}`;
+    text = ['ABG DIAGNOSIS', `Values: pH ${v.ph}, PaCO₂ ${rd(v.pco2)} mmHg, HCO₃⁻ ${rd(v.hco3)} mmol/L${has(v.po2) ? `, PaO₂ ${rd(v.po2, 0)} mmHg` : ''}${has(v.fio2) ? `, FiO₂ ${rd(v.fio2 * 100, 0)}%` : ''}`, `Acid–base diagnosis: ${d.abg}`, `Clinical diagnosis: ${clinical}${top ? ` (${TAG[top.tier].toLowerCase()})` : ''}`, has(v.po2) ? `Oxygenation: ${d.oxy.text}` : '', ...d.main.map(m => `${m.name}. Basis: ${[...m.met, ...m.support].join('; ')}. To confirm: ${m.confirm}`), ...al.map(a => `${a.level === 'immediate' ? 'Immediate' : 'Important'}: ${a.title}`), 'Rule-based result, not clinically validated. Confirm at the bedside.', 'ABG Diagnosis, made by Dr Bhavna Gupta'].filter(Boolean).join('\n');
+    $('#copy').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(text); } catch (x) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy result', 1800); };
+  }
+  const ctl = () => [...document.querySelectorAll('#form input,#form select')], state = () => Object.fromEntries(ctl().map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value]));
+  const put = s => ctl().forEach(e => { if (e.id in s) { if (e.type === 'checkbox') e.checked = s[e.id]; else e.value = s[e.id]; } }), hot = window.claude && window.claude.hot;
+  const save = () => { if (hot && hot.snapshot) hot.snapshot(state); }, clear = () => { ctl().forEach(e => { if (e.type === 'checkbox') e.checked = false; else if (e.tagName === 'SELECT') e.selectedIndex = 0; else e.value = ''; }); };
+  $('#form').addEventListener('input', () => { save(); draw(); }); $('#form').addEventListener('submit', e => e.preventDefault());
+  $('#clear').onclick = () => { clear(); $('#ex').value = ''; save(); draw(); $('#ph').focus(); };
+  $('#bar').onclick = () => $('#out').scrollIntoView({ behavior: 'smooth' });
+  $('#ex').onchange = e => { if (e.target.value === '') return; const x = D.EXAMPLES[e.target.value][1], c = ABGCases.find(k => k.id === x.id), v = { ...c.v, ...x.v }; clear(); for (const [k, , u] of ALL) if (k in v) $('#' + k).value = k === 'ph' ? v[k].toFixed(2) : rd(k === 'fio2' ? v[k] * 100 : u && typeof u === 'object' ? v[k] / Object.values(u)[0] : v[k], k === 'glucose' ? 0 : 2); $('#age').value = c.ctx.age; if (has(x.o.altitude)) $('#altitude').value = x.o.altitude; for (const [k] of SEL) if (x.o[k]) $('#' + k).value = x.o[k]; for (const k in x.t) $('#t-' + k).checked = true; save(); draw(); };
+  const boot = d => { if (d && typeof d === 'object') put(d); draw(); }; if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+}
+
+</script>
+</body>
+</html>
